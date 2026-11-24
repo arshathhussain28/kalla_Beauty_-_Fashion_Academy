@@ -98,7 +98,7 @@ function KalaJourneyClosing() {
         <Reveal>
           {/* sized to the middle of the picture: 10px type on the narrowest phones, the brand eyebrow
               size from 480px */}
-          <p className="whitespace-nowrap text-[10px] font-medium uppercase tracking-[0.14em] text-wine min-[480px]:text-eyebrow min-[480px]:tracking-[0.24em]">
+          <p className="whitespace-nowrap text-descriptor font-medium uppercase tracking-[0.12em] text-wine min-[480px]:text-eyebrow min-[480px]:tracking-[0.24em]">
             Craft · Confidence · Career
           </p>
           <h3 className="mt-3 text-[32px] font-display font-semibold leading-[1.08] tracking-[0.01em] text-ink min-[480px]:mt-4 sm:text-[40px]">

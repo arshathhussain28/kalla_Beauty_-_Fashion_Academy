@@ -287,7 +287,7 @@ export default async function CoursePage({
       <div className="mx-auto max-w-[1200px] px-6 py-12 lg:px-12">
         <Link
           href="/courses"
-          className="text-small font-medium uppercase tracking-[0.18em] text-ink-muted hover:text-wine"
+          className="inline-block py-1.5 text-small font-medium uppercase tracking-[0.18em] text-ink-muted hover:text-wine"
         >
           ← All Courses
         </Link>

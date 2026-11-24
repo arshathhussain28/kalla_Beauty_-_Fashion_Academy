@@ -15,7 +15,11 @@
   --kala-wine-soft: #9a3a56;
   --kala-rose: #d2938c;
   --kala-rose-light: #e8c4bc;
-  --kala-rose-deep: #b87168;
+  /* Darkened from the brand doc's #b87168 to meet WCAG AA. This token is used ONLY for small
+     text — 55 uses, all 11–12px uppercase labels, no decorative fills — and at that size
+     #b87168 on cream measures 3.38:1, below the 4.5:1 required for normal text. #a6584e is the
+     same hue family at 4.59:1 on cream and 5.09:1 on white. Revert this one line to go back. */
+  --kala-rose-deep: #a6584e;
   --kala-ink: #2a1d21;
   --kala-ink-muted: #6b5358;
   --kala-border: #e3d2ce;

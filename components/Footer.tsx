@@ -88,12 +88,14 @@ export function Footer() {
             <p className="text-eyebrow font-medium uppercase tracking-[0.24em] text-rose-light">
               Explore
             </p>
-            <nav className="flex flex-col gap-3">
+            {/* gap-2 + py-1 rather than gap-3: the links keep the same rhythm, but each one is
+                tall enough to be a comfortable tap target (WCAG 2.2 target size, 24px). */}
+            <nav className="flex flex-col gap-2">
               {EXPLORE_LINKS.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="text-small text-cream/85 transition-colors hover:text-rose-light"
+                  className="inline-block py-1 text-small text-cream/85 transition-colors hover:text-rose-light"
                 >
                   {link.label}
                 </Link>
@@ -105,18 +107,18 @@ export function Footer() {
             <p className="text-eyebrow font-medium uppercase tracking-[0.24em] text-rose-light">
               Get in Touch
             </p>
-            <div className="flex flex-col gap-3 text-small text-cream/85">
+            <div className="flex flex-col gap-2 text-small text-cream/85">
               <a
                 href={generalEnquiryWhatsAppLink({ source: "footer-link" })}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="transition-colors hover:text-rose-light"
+                className="inline-block py-1 transition-colors hover:text-rose-light"
               >
                 WhatsApp Us
               </a>
               <a
                 href={`tel:${SITE_PHONE_TEL}`}
-                className="transition-colors hover:text-rose-light"
+                className="inline-block py-1 transition-colors hover:text-rose-light"
               >
                 Call {SITE_PHONE_DISPLAY}
               </a>
@@ -124,7 +126,7 @@ export function Footer() {
                 href={`https://maps.google.com/?q=${encodeURIComponent(`KALA Beauty and Fashion Academy, ${SITE_LOCATION}`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="transition-colors hover:text-rose-light"
+                className="inline-block py-1 transition-colors hover:text-rose-light"
               >
                 {SITE_LOCATION} — Find Us on Google Maps
               </a>
@@ -133,7 +135,7 @@ export function Footer() {
                   href={SITE_INSTAGRAM_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="transition-colors hover:text-rose-light"
+                  className="inline-block py-1 transition-colors hover:text-rose-light"
                 >
                   Instagram
                 </a>
@@ -144,11 +146,11 @@ export function Footer() {
 
         <div className="mt-16 flex flex-col gap-4 border-t border-cream/15 pt-8 text-descriptor uppercase tracking-[0.3em] text-cream/60 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} KALA Beauty and Fashion Academy</p>
-          <div className="flex gap-6">
-            <Link href="/privacy" className="hover:text-rose-light">
+          <div className="-my-1.5 flex gap-6">
+            <Link href="/privacy" className="inline-block py-1.5 hover:text-rose-light">
               Privacy Policy
             </Link>
-            <Link href="/terms" className="hover:text-rose-light">
+            <Link href="/terms" className="inline-block py-1.5 hover:text-rose-light">
               Terms
             </Link>
           </div>
