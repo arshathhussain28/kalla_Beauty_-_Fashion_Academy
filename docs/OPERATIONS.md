@@ -207,6 +207,12 @@ Tags are left at known-good points (for example `rollback-pre-phase0`).
 
 ---
 
+## 5b. Changing content
+
+Day-to-day edits — fees, photographs, trainers, wording, contact details — are all in `data/`
+and are covered in **[CONTENT-GUIDE.md](CONTENT-GUIDE.md)**. `npm run check:content` reports
+what is still unconfirmed.
+
 ## 6. Before the site goes public
 
 - [ ] `LEADS_WEBHOOK_URL` set, and one real enquiry received end to end

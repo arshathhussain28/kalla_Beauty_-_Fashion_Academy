@@ -1,0 +1,193 @@
+# Changing the content
+
+Every word, price, photograph and phone number on this site lives in one folder: **`data/`**.
+Nothing here needs you to understand React. You edit a file, save, and push — the site rebuilds
+itself in a couple of minutes.
+
+**Before you start:** run `npm run check:content` to see exactly what is still missing.
+Run it again afterwards to confirm you fixed what you meant to.
+
+---
+
+## The rule that governs this whole site
+
+**Nothing unconfirmed is ever shown to a visitor.** A fee stays hidden until someone marks it
+confirmed; a trainer stays hidden until someone vouches for them; a photo frame never appears
+empty — the section leaves the page instead.
+
+That is deliberate. It means you can never accidentally publish a guess. It also means
+**adding real content is what makes sections appear** — if a section seems missing, it is
+waiting for its content, not broken.
+
+---
+
+## Fees and durations — `data/courses.ts`
+
+Each course has a `fee` and a `duration` that start as `pending()`:
+
+```ts
+duration: pending(),
+fee: pending(),
+```
+
+To publish a confirmed figure, replace it:
+
+```ts
+duration: { value: "45 days", status: "confirmed" },
+fee: { value: 35000, status: "confirmed" },
+```
+
+- `fee` is a **number**, no `₹` and no commas — the site formats it (35000 → ₹35,000)
+- `duration` is free text — "45 days", "3 months", whatever the client actually says
+
+Until both are confirmed the course page shows *"Contact us for current fees"*.
+
+> **Do not guess.** The client's own course document and their poster disagree on pricing.
+> Publishing the wrong fee is worse than publishing none.
+
+**Changing course text** — name, tagline, description, modules, career directions — is in the
+same file, and is plain text you can edit directly.
+
+---
+
+## Photographs — `data/images.ts`
+
+There are 54 named slots. Each looks like this:
+
+```ts
+"work-makeup-1": {
+  src: null,
+  alt: "A finished bridal makeup look",
+  label: "The Work · makeup — a finished bridal look (4:5)",
+},
+```
+
+To add a photo:
+
+1. Put the file in **`public/images/`** — e.g. `work-makeup-1.jpg`
+2. Set `src: "/images/work-makeup-1.jpg"`
+3. Write a real `alt` describing what is in the photo (this is what a blind visitor hears, and
+   what Google reads)
+
+That's it. The section appears by itself.
+
+**`label` is the shot brief** — what to photograph. It is never shown to visitors. The sizes and
+shapes needed are in `docs/IMAGE-BRIEF.md`.
+
+**If a photo looks badly cropped**, add a `focus` point — it tells the browser which part to keep
+when the frame is narrow:
+
+```ts
+focus: "70% 30%",   // 70% across, 30% down
+```
+
+**Sizes:** roughly 1600px on the long edge, JPEG, under ~300KB. The site generates smaller
+versions automatically.
+
+---
+
+## Trainers — `data/trainers.ts`
+
+Each trainer has a `confirmed` flag. **While it is `false`, that trainer does not exist as far
+as the site is concerned.** Replace the placeholder name, role, bio and credentials with the
+real ones, check every claim with the client, then set:
+
+```ts
+confirmed: true,
+```
+
+Only then do they appear.
+
+---
+
+## Privacy Policy and Terms — `data/legal.ts`
+
+The text is in this file and is currently marked as a draft, which is why both pages show a
+"Draft for review" notice.
+
+Once the client (or their adviser) has read and accepted the wording:
+
+```ts
+export const LEGAL_STATUS: LegalStatus = "approved";
+```
+
+The notice disappears. **Also update `LEGAL_UPDATED`** to the date it was approved.
+
+> One line in the Terms says some images are "illustrative, including computer-generated
+> concept images". Delete that sentence once real photographs have replaced the AI ones.
+
+---
+
+## Contact details — `data/site.ts`
+
+```ts
+export const SITE_PHONE_DISPLAY = "99428 93601";   // shown to visitors
+export const SITE_PHONE_TEL = "+919942893601";     // what the Call button dials
+export const SITE_LOCATION = "Thiyagadurugam";
+export const SITE_INSTAGRAM_URL: string | null = null;
+```
+
+- Change both phone values together, or Call and WhatsApp will disagree
+- Setting `SITE_INSTAGRAM_URL` to a real profile URL makes the footer link appear
+
+**WhatsApp** uses `SITE_PHONE_TEL` unless `NEXT_PUBLIC_WHATSAPP_NUMBER` is set in Vercel.
+
+---
+
+## Page text
+
+| Page | File |
+|---|---|
+| Home — the Craft/Confidence/Career journey | `data/journey.ts` |
+| Why KALA | `data/why-kala.ts` |
+| About | `data/about.ts` |
+| The Work — chapter lines and captions | `data/work.ts` |
+| FAQs | `data/faqs.ts` |
+
+All plain text. Keep the tone as it is: say what the academy does, never promise a job or an
+income.
+
+---
+
+## What is NOT in `data/`
+
+| Thing | Where | Note |
+|---|---|---|
+| Colours, fonts, sizes | `app/globals.css` | Brand tokens — change only with the client's agreement |
+| Section layout and order | `app/*/page.tsx` | Needs a developer |
+| Where enquiries go | Vercel environment variables | See `docs/OPERATIONS.md` |
+| Search indexing | `NEXT_PUBLIC_ALLOW_INDEXING` in Vercel | Set to `true` only at launch |
+
+---
+
+## Making a change safely
+
+```bash
+npm run check:content     # what is still missing
+npm run dev               # see your change at http://localhost:3000
+
+# before pushing:
+npm run lint
+npm run build
+npm test                  # the browser suite
+```
+
+Then commit and push. Pushing to `main` deploys automatically; it takes a couple of minutes.
+
+**If something looks wrong after deploying,** use Vercel → Deployments → the last good one →
+**Instant Rollback**, then fix it properly in the code.
+
+---
+
+## Quick reference
+
+| I want to… | File |
+|---|---|
+| Publish a fee or duration | `data/courses.ts` |
+| Add a photograph | `public/images/` + `data/images.ts` |
+| Add a real trainer | `data/trainers.ts` (set `confirmed: true`) |
+| Approve the legal pages | `data/legal.ts` (`LEGAL_STATUS`) |
+| Change the phone or location | `data/site.ts` |
+| Add the Instagram link | `data/site.ts` |
+| Edit page wording | `data/journey.ts`, `why-kala.ts`, `about.ts`, `work.ts`, `faqs.ts` |
+| See what is still missing | `npm run check:content` |

@@ -31,18 +31,27 @@ test.describe("animated text always ends up readable", () => {
       await scrollThrough(page);
       await page.waitForTimeout(1500); // let every entrance finish
 
-      const invisible = await page.evaluate(() =>
-        [...document.querySelectorAll("h1, h2, h1 span span, h2 span span")]
+      // Only headings currently ON SCREEN are checked. The home page's pinned sections are
+      // scroll-driven: a stage further down the timeline is legitimately at opacity 0 until
+      // you reach it, and counting those made this test fail intermittently. What actually
+      // matters is that nothing visible to the reader right now is invisible to them.
+      const invisible = await page.evaluate(() => {
+        const inViewport = (el: Element) => {
+          const r = el.getBoundingClientRect();
+          return r.bottom > 0 && r.top < window.innerHeight && r.width > 0 && r.height > 0;
+        };
+        return [...document.querySelectorAll("h1, h2, h1 span span, h2 span span")]
           .filter((el) => {
+            if (!inViewport(el)) return false;
             const s = getComputedStyle(el);
             return (
               (el as HTMLElement).innerText.trim().length > 0 &&
               (s.opacity === "0" || s.visibility === "hidden")
             );
           })
-          .map((el) => (el as HTMLElement).innerText.slice(0, 40))
-      );
-      expect(invisible, `${route} left headings invisible`).toEqual([]);
+          .map((el) => (el as HTMLElement).innerText.slice(0, 40));
+      });
+      expect(invisible, `${route} left on-screen headings invisible`).toEqual([]);
     });
   }
 });

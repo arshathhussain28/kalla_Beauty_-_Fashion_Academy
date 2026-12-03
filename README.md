@@ -65,6 +65,14 @@ docs/           ARCHITECTURE.md — design system, sitemap, motion system, decis
 Start with [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md); it is kept current and explains why things
 are the way they are.
 
+## Changing content
+
+Fees, photographs, trainers, contact details and page wording all live in `data/`, and none of
+it needs React. See **[docs/CONTENT-GUIDE.md](docs/CONTENT-GUIDE.md)**.
+
+Run `npm run check:content` at any time for a factual list of what is still missing or
+unconfirmed, and `npm run check:content -- --strict` as a pre-launch gate.
+
 ## Conventions that matter
 
 - **No invented facts.** Fees, durations, certifications, placements, trainer credentials, student
