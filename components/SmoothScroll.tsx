@@ -1,6 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
+// Lenis ships a stylesheet that is NOT optional. Its first rule is
+//   html.lenis, html.lenis body { height: auto }
+// which exists precisely because `height: 100%` on <html> breaks Lenis's measurement of the
+// scrollable area — and this app sets `h-full` on <html> in app/layout.tsx. Without this
+// import Lenis measured the page wrongly and scrolling stuck part-way down. The same file
+// also supplies `.lenis-stopped { overflow: clip }`, which is what actually freezes the page
+// behind the mobile menu and the lightbox when we call lenis.stop().
+import "lenis/dist/lenis.css";
 
 /**
  * Smooth scrolling (Lenis). The wheel no longer jumps the page by a fixed step — it eases, which

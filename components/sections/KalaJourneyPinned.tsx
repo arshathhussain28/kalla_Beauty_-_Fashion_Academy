@@ -304,7 +304,7 @@ export function KalaJourneyPinned() {
   return (
     <div
       ref={ref}
-      className="journey-pinned relative hidden h-[270svh] md:block lg:h-[340svh]"
+      className="journey-pinned relative hidden h-[190svh] md:block lg:h-[230svh]"
     >
       <div className="sticky top-[72px] h-[calc(100svh-72px)] overflow-clip">
         <m.div data-reveal style={{ opacity: gridOpacity }} className="absolute inset-0">

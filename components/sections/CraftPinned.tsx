@@ -9,10 +9,16 @@ interface CraftPinnedProps {
 }
 
 // Moment 2 — pinned horizontal scroll (desktop only; mobile and reduced-motion get the
-// swipe carousel instead, switched in CSS). The section is n×100svh tall; its inner
+// swipe carousel instead, switched in CSS). The section is n×SCROLL_PER_SLIDE tall; its inner
 // stage is sticky, and vertical scroll progress translates a track n viewports wide.
 // Pure transform, so it stays on the GPU — and it's `sticky`, not scroll-jacking: the
 // page still scrolls normally, the stage just holds still while it does.
+// How much vertical scrolling each slide costs. At 100 the five slides ate FOUR consecutive
+// screen-heights during which the page does not visually move — which reads as the page being
+// stuck rather than as a deliberate pause, and was reported as a scrolling bug. 60 keeps the
+// same horizontal journey and the same pinning, in a little over half the scroll distance.
+const SCROLL_PER_SLIDE = 60;
+
 export function CraftPinned({ slides }: CraftPinnedProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
@@ -39,7 +45,7 @@ export function CraftPinned({ slides }: CraftPinnedProps) {
     <div
       ref={ref}
       className="craft-pinned relative hidden lg:block"
-      style={{ height: `${count * 100}svh` }}
+      style={{ height: `${count * SCROLL_PER_SLIDE}svh` }}
     >
       <div className="sticky top-[72px] h-[calc(100svh-72px)] overflow-clip">
         <m.div
