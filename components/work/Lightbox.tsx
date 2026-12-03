@@ -3,11 +3,13 @@
 import { AnimatePresence, m } from "framer-motion";
 import Image from "next/image";
 import { useCallback, useEffect, useRef } from "react";
-import { imageSlots, type ImageSlotKey } from "@/data/images";
 import { EASE_CINEMATIC } from "@/lib/motion";
 
 export interface LightboxItem {
-  slot: ImageSlotKey;
+  /** Stable identity for the frame: an image-slot key on The Work, a file path in the gallery. */
+  id: string;
+  src: string;
+  alt: string;
   label: string;
   caption: string;
 }
@@ -20,10 +22,10 @@ interface LightboxProps {
   onIndexChange: (index: number) => void;
 }
 
-// A full-screen viewer for the gallery: Escape closes, ← / → step through, focus moves
-// into the dialog and returns to wherever it came from, and the page behind is frozen.
-// It only ever opens for photographs that exist (see WorkChapter), so there is no empty
-// state to design for.
+// A full-screen viewer, shared by The Work and the academy gallery: Escape closes, ← / →
+// step through, focus moves into the dialog and returns to wherever it came from, and the
+// page behind is frozen. Callers pass photographs that exist, so there is no empty state to
+// design for. The photograph is contained, never cropped — its own proportions are kept.
 export function Lightbox({ items, index, onClose, onIndexChange }: LightboxProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const open = index !== null;
@@ -61,11 +63,10 @@ export function Lightbox({ items, index, onClose, onIndexChange }: LightboxProps
   }, [open, onClose, step]);
 
   const item = index !== null ? items[index] : null;
-  const def = item ? imageSlots[item.slot] : null;
 
   return (
     <AnimatePresence>
-      {item && def?.src && (
+      {item && (
         <m.div
           role="dialog"
           aria-modal="true"
@@ -98,7 +99,7 @@ export function Lightbox({ items, index, onClose, onIndexChange }: LightboxProps
 
           <div className="relative min-h-0 flex-1 px-6 lg:px-24">
             <m.div
-              key={item.slot}
+              key={item.id}
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.7, ease: EASE_CINEMATIC }}
@@ -106,8 +107,8 @@ export function Lightbox({ items, index, onClose, onIndexChange }: LightboxProps
               onClick={(event) => event.stopPropagation()}
             >
               <Image
-                src={def.src}
-                alt={def.alt}
+                src={item.src}
+                alt={item.alt}
                 fill
                 sizes="100vw"
                 className="object-contain"

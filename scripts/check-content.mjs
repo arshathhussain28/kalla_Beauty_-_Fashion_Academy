@@ -5,7 +5,7 @@
 //
 // It reads the data files as text rather than importing them, so it works without a build
 // and cannot be broken by a type change.
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 
 const strict = process.argv.includes("--strict");
 // Comments are stripped before anything is counted. Without this, a line of documentation
@@ -113,6 +113,25 @@ const add = (area, ready, detail, blocking = true) =>
     "Street address",
     hasStreet,
     hasStreet ? "present" : "only the town is known — no map pin, and no LocalBusiness data for local search"
+  );
+}
+
+// ── Academy gallery (event photographs) ──────────────────────────────────────
+// Separate from The Work: these are the academy's own event and certificate photographs,
+// and they are blocked on a permission question rather than on a missing asset.
+{
+  const src = read("data/gallery.ts");
+  const granted = /GALLERY_CONSENT: PublicationConsent = "granted"/.test(src);
+  const held = existsSync("public/gallery")
+    ? readdirSync("public/gallery").filter((f) => /\.(jpe?g|png|webp|avif)$/i.test(f)).length
+    : 0;
+  add(
+    "Gallery consent",
+    granted,
+    granted
+      ? `published — ${held} photograph(s)`
+      : `${held} photograph(s) held locally, unpublished — the page 404s on the live site until ` +
+        "the academy confirms written permission from the people in them"
   );
 }
 

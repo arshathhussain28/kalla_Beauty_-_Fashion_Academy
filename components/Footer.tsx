@@ -10,6 +10,7 @@ import {
   SITE_PHONE_DISPLAY,
   SITE_PHONE_TEL,
 } from "@/data/site";
+import { GALLERY_VISIBLE } from "@/data/gallery";
 import { WORK_READY } from "@/data/work";
 
 // §16 Website System: Deep Wine ground, cream type, rose-gold hairline above, three
@@ -19,6 +20,7 @@ const EXPLORE_LINKS = [
   { href: "/courses", label: "Courses" },
   { href: "/why-kala", label: "Why KALA" },
   ...(WORK_READY ? [{ href: "/the-work", label: "The Work" }] : []),
+  ...(GALLERY_VISIBLE ? [{ href: "/gallery", label: "Gallery" }] : []),
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];

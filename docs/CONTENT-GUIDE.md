@@ -86,6 +86,60 @@ versions automatically.
 
 ---
 
+## The academy gallery — `data/gallery.ts`
+
+Photographs of real events at the academy: the opening day, certificate presentations and
+batch portraits. This is a **different thing from The Work**, which is the finished-work
+portfolio (makeup, beauty, mehendi, saree styling, stitching). A certificate photograph or a
+group portrait is not a substitute for a finished-work photograph, and must not be filed
+into those slots — the two galleries answer different questions a visitor has.
+
+Five categories, in page order:
+
+| Category | What belongs in it |
+| --- | --- |
+| Academy Inauguration | The opening day: the premises, guests, staff, kit presentations |
+| Student Achievements | One student, one moment — receiving or holding a certificate |
+| Tailoring Certificate Distribution | KALA Tailoring Institute certificate days |
+| Saree Pre-Pleating Batches | Saree pre-pleating batches on their certificate day |
+| Academy Group Photographs | Whole-batch portraits |
+
+### Why the gallery is not live
+
+Every one of these photographs shows identifiable people — students, guests, staff. None of
+it is published until the academy confirms **in writing** that it holds permission from the
+people in the frames to publish their photographs on a public website.
+
+Two separate things enforce that, and both have to be undone deliberately:
+
+1. **`GALLERY_CONSENT` in `data/gallery.ts`** is `"pending"`. While it is, `/gallery` exists
+   only when the site is run locally with `npm run dev`. A production build returns 404, the
+   page is `noindex`, it is absent from the sitemap, and nothing links to it.
+2. **The photograph files are not in git.** `/public/gallery/` is in `.gitignore`. This
+   repository is public, so a committed photograph would be published on GitHub the moment it
+   was pushed — and would stay in the history even if deleted later. `npm run check:photos`
+   fails the build if one is ever staged while consent is pending; it runs in CI.
+
+### To publish the gallery, once permission is held
+
+1. Redact the handwritten student name on the certificate in `achievement-01.jpg` — it is
+   legible at full size.
+2. Remove the `/public/gallery/` entry from `.gitignore`.
+3. Set `GALLERY_CONSENT` to `"granted"` in `data/gallery.ts`.
+4. Rewrite `tests/gallery.spec.ts`: it currently asserts the page is *unreachable*, which is
+   the promise being kept. Replace those assertions with the opposite — do not delete the
+   file, or nothing checks the gallery at all.
+5. Commit the photographs and push.
+
+### Adding or removing a photograph
+
+Put the file in `public/gallery/` and add an entry to the right category in
+`data/gallery.ts`, with its real pixel `width` and `height` (these keep the page from
+jumping as images load, and let Next serve a correctly sized file). Describe what the
+photograph shows in `alt` — **never a student's name**. A photograph listed in
+`data/gallery.ts` but missing from disk is skipped rather than shown broken, and a category
+with no photographs left does not render at all.
+
 ## Trainers — `data/trainers.ts`
 
 Each trainer has a `confirmed` flag. **While it is `false`, that trainer does not exist as far

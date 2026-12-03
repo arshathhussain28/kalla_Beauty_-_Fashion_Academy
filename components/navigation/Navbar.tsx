@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { SITE_LOCATION, SITE_PHONE_DISPLAY, SITE_PHONE_TEL } from "@/data/site";
+import { GALLERY_VISIBLE } from "@/data/gallery";
 import { WORK_READY } from "@/data/work";
 import { trackEvent } from "@/lib/analytics";
 import { EASE_CINEMATIC } from "@/lib/motion";
@@ -21,10 +22,14 @@ import { cn } from "@/lib/utils";
 // are positioned against the 72px.
 // "The Work" joins the menu once the first chapter of student photographs exists (WORK_READY,
 // data/work.ts); until then the page is left out rather than linking to an empty gallery.
+// "Gallery" likewise appears only where the route exists: GALLERY_VISIBLE is false in every
+// production build until the academy confirms publication permission (data/gallery.ts), so the
+// live menu never links to a 404 — it shows during local preview, which is where it is reviewed.
 const NAV_LINKS = [
   { href: "/courses", label: "Courses" },
   { href: "/why-kala", label: "Why KALA" },
   ...(WORK_READY ? [{ href: "/the-work", label: "The Work" }] : []),
+  ...(GALLERY_VISIBLE ? [{ href: "/gallery", label: "Gallery" }] : []),
   { href: "/about", label: "About" },
 ];
 

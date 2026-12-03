@@ -62,9 +62,13 @@ const nextConfig: NextConfig = {
     // Photography goes in /public/images/ (see data/images.ts). Without this second
     // pattern, next/image rejects every local photograph with "does not match
     // images.localPatterns" the moment a slot's `src` is set.
+    // /gallery/** holds the academy's event photographs (see data/gallery.ts). Those files
+    // are not in git, so this pattern usually matches nothing in a deployed build — it is
+    // here so the local preview renders them instead of throwing.
     localPatterns: [
       { pathname: "/brand/**", search: "?v=3" },
       { pathname: "/images/**" },
+      { pathname: "/gallery/**" },
     ],
   },
   async headers() {

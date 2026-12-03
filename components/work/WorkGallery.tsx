@@ -45,7 +45,9 @@ export function WorkGallery() {
         chapter.frames
           .filter((frame) => imageSlots[frame.slot].src)
           .map((frame) => ({
-            slot: frame.slot,
+            id: frame.slot,
+            src: imageSlots[frame.slot].src as string,
+            alt: imageSlots[frame.slot].alt,
             label: CATEGORY_LABELS[chapter.category],
             caption: frame.caption,
           }))
@@ -55,7 +57,7 @@ export function WorkGallery() {
 
   const openSlot = useCallback(
     (slot: ImageSlotKey) => {
-      const index = items.findIndex((item) => item.slot === slot);
+      const index = items.findIndex((item) => item.id === slot);
       if (index >= 0) setOpenIndex(index);
     },
     [items]

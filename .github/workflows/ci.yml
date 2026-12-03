@@ -27,6 +27,12 @@ jobs:
 
       - run: npm ci
 
+      # This repository is public, so a student photograph committed under public/gallery/
+      # would be published the moment it was pushed — and stay in the history afterwards.
+      # Runs before anything slow so it fails fast.
+      - name: Verify no unpublished photographs are committed
+        run: npm run check:photos
+
       - run: npm run lint
 
       # `next build` also runs the TypeScript check.

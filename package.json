@@ -15,7 +15,8 @@
     "test:report": "playwright show-report",
     "check:headers": "node scripts/check-security-headers.mjs",
     "verify:leads": "node scripts/verify-lead-delivery.mjs",
-    "check:content": "node scripts/check-content.mjs"
+    "check:content": "node scripts/check-content.mjs",
+    "check:photos": "node scripts/check-unpublished-photos.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

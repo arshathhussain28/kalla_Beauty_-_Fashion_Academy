@@ -49,3 +49,9 @@ next-env.d.ts
 /playwright-report
 /blob-report
 /playwright/.cache
+
+# Academy photographs (identifiable students and guests).
+# This repository is PUBLIC: committing these would publish them on GitHub no matter what
+# the app does, so they stay on the machine running the preview until the academy confirms
+# written publication permission from the people in them. See data/gallery.ts.
+/public/gallery/
