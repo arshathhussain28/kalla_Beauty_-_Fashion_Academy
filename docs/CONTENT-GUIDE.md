@@ -131,14 +131,69 @@ Two separate things enforce that, and both have to be undone deliberately:
    file, or nothing checks the gallery at all.
 5. Commit the photographs and push.
 
+### The same photographs on the homepage
+
+The homepage section **"Real Learning. Real Skills. Real Achievements."** shows the same
+photographs under a second, simpler set of headings. The five groups above are *collections*
+— which course, which event, kept separate because the saree and tailoring batches are
+different courses. The homepage filters are *what the photograph shows*. One photograph has
+both, so nothing is duplicated or re-filed.
+
+| Homepage filter | `category` | Has photographs today |
+| --- | --- | --- |
+| All Moments | — (everything) | yes |
+| Training Sessions | `training` | **no** — nothing supplied yet |
+| First Batch | `firstBatchGroup` | **no** — nothing tagged yet |
+| Student Achievements | `achievements` | yes |
+| Certificate Distribution | `certificates` | yes |
+| Academy Events | `events` | yes |
+
+A filter with no photographs behind it is **not shown** — never shown empty. So "Training
+Sessions" will appear by itself the moment the first training photograph is added, with no
+code change.
+
+### The First Batch section
+
+**"Our First Batch. Our First Milestone."** tells the first cohort's story in three
+movements: First Batch Training → First Batch Group Moments → First Batch Certificate
+Distribution.
+
+It is built and hidden, because **nothing in the supplied photographs says which batch was
+first.** That is the academy's fact to state, not something to infer from a date or a room.
+To turn the section on, add `firstBatchGroup` to each photograph the academy confirms:
+
+```ts
+firstBatchGroup: "training",      // or "moments", or "certificates"
+```
+
+The section appears as soon as one photograph carries it. It will never print a date, a
+student count or a completion statistic — if the academy wants those stated, they have to be
+added as copy and checked first.
+
 ### Adding or removing a photograph
 
-Put the file in `public/gallery/` and add an entry to the right category in
-`data/gallery.ts`, with its real pixel `width` and `height` (these keep the page from
-jumping as images load, and let Next serve a correctly sized file). Describe what the
-photograph shows in `alt` — **never a student's name**. A photograph listed in
-`data/gallery.ts` but missing from disk is skipped rather than shown broken, and a category
-with no photographs left does not render at all.
+Put the file in `public/gallery/` and add an entry to the right collection in
+`data/gallery.ts`, with:
+
+- its real pixel `width` and `height` — these stop the page jumping as images load, let Next
+  serve a correctly sized file, and cap the frame so a photograph is **never drawn larger
+  than it really is**;
+- `alt`, describing what the photograph shows — **never a student's name**;
+- `category`, one of `training` / `achievements` / `certificates` / `events`;
+- optionally `featured: true`, to make it the lead frame for its category on the homepage.
+  Do not feature a photograph with a legible name or document in it: the lead frame is the
+  largest the picture is ever drawn outside the viewer.
+
+A photograph listed in `data/gallery.ts` but missing from disk is skipped rather than shown
+broken, and a collection or filter with no photographs left does not render at all.
+
+### What is still needed from the academy
+
+1. **Written publication permission** from the people in the photographs (see above).
+2. **Training photographs** — makeup, beauty, mehendi, saree draping and stitching *in
+   progress*. Nothing supplied so far shows the actual teaching: every frame is a
+   certificate, a group or an event. This is also what `/the-work` is waiting for.
+3. **Which photographs are the first batch**, and which part of its story each belongs to.
 
 ## Trainers — `data/trainers.ts`
 

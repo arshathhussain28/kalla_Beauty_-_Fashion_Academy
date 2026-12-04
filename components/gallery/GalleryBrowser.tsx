@@ -227,7 +227,12 @@ function PhotoFrame({
             width={photo.width}
             height={photo.height}
             sizes={sizesFor(count, portrait)}
-            className="h-auto w-full transition-transform duration-[900ms] ease-out group-hover:scale-[1.03]"
+          // Never drawn wider than the file is: these came from phone cameras and one of
+          // them is only 529 px across after its crop. Blowing a supplied photograph up
+          // past its own resolution is the one thing that makes a real picture look worse
+          // than no picture, so the frame gives way instead and the image sits centred.
+            style={{ maxWidth: photo.width }}
+            className="mx-auto h-auto w-full transition-transform duration-[900ms] ease-out group-hover:scale-[1.03]"
           />
         </ClipReveal>
       </button>

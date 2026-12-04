@@ -53,12 +53,20 @@ const add = (area, ready, detail, blocking = true) =>
       (empty.length ? ` — ${empty.length} empty (sections using them stay hidden)` : "")
   );
 
-  // Every photo on the site today is an AI concept image; the brief says not to present
-  // generated people as real.
+  // The site was built out with AI-generated concept images. All of them have been removed
+  // except the hero, which the academy asked to keep until a real founder portrait exists.
+  // Generated people must never be presented as the academy's students and trainers.
+  const aiLeft = filled.filter((slot) => slot === "hero-founder").length;
   add(
     "Real photography",
-    false,
-    `${filled.length} images in use are AI-generated concepts — replace before launch (docs/IMAGE-BRIEF.md)`
+    aiLeft === 0 && filled.length > 0,
+    aiLeft > 0
+      ? `the hero is still an AI-generated concept image — it is the next shot to commission ` +
+        `(docs/IMAGE-BRIEF.md); the other ${empty.length} slots are empty and their sections ` +
+        `fall back to text`
+      : filled.length === 0
+        ? "no photography registered at all — every section falls back to text"
+        : `${filled.length} real photograph(s) in use`
   );
 }
 
@@ -125,6 +133,36 @@ const add = (area, ready, detail, blocking = true) =>
   const held = existsSync("public/gallery")
     ? readdirSync("public/gallery").filter((f) => /\.(jpe?g|png|webp|avif)$/i.test(f)).length
     : 0;
+  // Which of the homepage gallery's six filters actually have photographs behind them, and
+  // whether the First Batch story can be told yet. Both are derived, never asserted: a
+  // filter with nothing behind it is not shown, and a photograph only joins the first-batch
+  // story when the academy tags it.
+  const filters = [...src.matchAll(/\{ slug: "([a-z-]+)", label: "([^"]+)" \}/g)].map((m) => ({
+    slug: m[1],
+    label: m[2],
+  }));
+  const used = new Set([...src.matchAll(/category: "([a-z-]+)"/g)].map((m) => m[1]));
+  const missing = filters.filter((f) => !used.has(f.slug));
+  add(
+    "Gallery categories",
+    missing.length === 0,
+    missing.length === 0
+      ? `all ${filters.length} homepage filters have photographs`
+      : `${filters.length - missing.length}/${filters.length} homepage filters have photographs — ` +
+        `no supplied photograph shows ${missing.map((f) => f.label.toLowerCase()).join(" or ")}, ` +
+        "so that filter is not shown"
+  );
+
+  const firstBatch = (src.match(/firstBatchGroup: "/g) || []).length;
+  add(
+    "First Batch story",
+    firstBatch > 0,
+    firstBatch > 0
+      ? `${firstBatch} photograph(s) tagged`
+      : "no photograph is tagged as first batch — the academy must say which frames are from " +
+        "that cohort (data/gallery.ts), and the section stays hidden until they do"
+  );
+
   add(
     "Gallery consent",
     granted,
