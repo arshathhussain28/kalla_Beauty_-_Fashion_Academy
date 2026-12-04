@@ -3,6 +3,7 @@
 import { m, useScroll } from "framer-motion";
 import { useRef } from "react";
 import { ABOUT_BELIEFS } from "@/data/about";
+import { hasPhotos } from "@/data/images";
 import { ClipReveal } from "@/components/editorial/ClipReveal";
 import { ImageSlot } from "@/components/ui/ImageSlot";
 import { Reveal } from "@/components/ui/Reveal";
@@ -13,6 +14,10 @@ import { cn } from "@/lib/utils";
 // beside its photograph, joined by a line that draws as you scroll. The line is the
 // "visual progression" — it is what makes the three read as steps, not three columns.
 export function AboutBeliefs() {
+  // The "descent" is carried by the scroll-drawn spine and the left/right alternation, so
+  // it survives without the photographs: the three beliefs simply step down either side of
+  // the line instead of sitting beside empty frames.
+  const photos = hasPhotos(...ABOUT_BELIEFS.items.map((belief) => belief.slot));
   const ref = useRef<HTMLOListElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 70%", "end 60%"] });
 
@@ -70,6 +75,7 @@ export function AboutBeliefs() {
                   </Reveal>
                 </div>
 
+                {photos && (
                 <div className={cn("mt-8 lg:mt-0", flip && "lg:order-1")}>
                   {/* The same frame for all three beliefs — same shape, same arch — so they read as
                       a set and only the photographs differ. Landscape (never taller than 5:4)
@@ -85,6 +91,7 @@ export function AboutBeliefs() {
                     />
                   </ClipReveal>
                 </div>
+                )}
               </li>
             );
           })}

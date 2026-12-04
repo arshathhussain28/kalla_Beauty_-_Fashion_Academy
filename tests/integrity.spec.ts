@@ -21,19 +21,21 @@ test.describe("nothing unfinished reaches a visitor", () => {
 });
 
 test("empty photo frames are never shown", async ({ page }) => {
-  // The empty-slot placeholder is a blush gradient block. A section that cannot fill its
-  // photographs must leave the page or fall back to text (hasPhotos in data/images.ts),
-  // never render these.
+  // ImageSlot marks its empty-slot placeholder with data-photo-pending. A section that
+  // cannot fill its photographs must leave the page, or fall back to text or a TypePlate
+  // (hasPhotos in data/images.ts), and never render one of these to a visitor.
+  //
+  // This used to look for the placeholder's blush gradient instead. That was a guess about
+  // styling, and it misfired as soon as another element was painted in the same brand
+  // colours — reporting five "empty frames" that were in fact filled type plates. The
+  // marker is what the component promises; the gradient is an implementation detail.
   for (const route of ROUTES) {
     await page.goto(route);
     await scrollThrough(page);
     const blanks = await page.evaluate(
       () =>
-        [...document.querySelectorAll('div[aria-hidden="true"]')].filter(
-          (d) =>
-            /from-rose-light\/60|from-wine-soft/.test(d.className) &&
-            /to-cream-deep|to-wine-deep/.test(d.className) &&
-            d.getBoundingClientRect().width > 40
+        [...document.querySelectorAll("[data-photo-pending]")].filter(
+          (d) => d.getBoundingClientRect().width > 40
         ).length
     );
     expect(blanks, `${route} is showing empty photo frames`).toBe(0);

@@ -4,9 +4,17 @@ Every photograph on the site is a named slot in [`data/images.ts`](../data/image
 with one: save the file in `public/images/` using the **exact file name below**, then tell me the
 names (or set `src` and a real `alt` on that slot yourself). Nothing else changes.
 
-**54 slots — 15 filled so far (with AI-generated concept photographs, see "About using ChatGPT"
-below), 39 still empty — plus the share image, which is done.** Start with the **P1** rows — they
-cover every page's first impression. P2 can follow, or reuse a P1 photo (see "Reusing photos").
+**54 slots — 1 filled, 53 empty — plus the share image, which is done.** Start with the **P1**
+rows: they cover every page's first impression. P2 can follow, or reuse a P1 photo (see
+"Reusing photos").
+
+> **The AI concept photographs have been removed.** The site was built out with 15 generated
+> images; 14 are gone, because generated people must not stand in for the academy's real
+> students and trainers. The one left is the **hero** (`hero-founder.jpg`), which the academy
+> asked to keep until a real founder portrait exists — so that portrait is the single most
+> valuable photograph on this list. Every section whose photograph was removed now falls back
+> to text or to a typographic plate; none of them shows an empty frame. Registering a real
+> photograph in `data/images.ts` brings its section's photography back with no code change.
 
 ---
 

@@ -3,8 +3,26 @@ import { craftSlot } from "@/data/images";
 import { ArrowLink } from "@/components/ui/ArrowLink";
 import { ImageSlot } from "@/components/ui/ImageSlot";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { TypePlate } from "@/components/ui/TypePlate";
 import { CourseCard } from "@/components/courses/CourseCard";
 import { CraftPinned } from "@/components/sections/CraftPinned";
+
+/**
+ * What fills the arch while there is no craft photography: the course's own curriculum,
+ * set as a contents page. The text column already carries the craft's name, so the plate
+ * answers the next question instead of repeating it — what you actually learn.
+ */
+function CraftCurriculum({ course }: { course: Course }) {
+  return (
+    <TypePlate
+      tone="wine"
+      eyebrow="The Curriculum"
+      index={course.modules.map((module) => module.title)}
+      lead={`${course.modules.length} modules · ${course.level}`}
+      className="h-full w-full"
+    />
+  );
+}
 
 function CraftSlide({ course, index, total }: { course: Course; index: number; total: number }) {
   return (
@@ -13,6 +31,7 @@ function CraftSlide({ course, index, total }: { course: Course; index: number; t
         slot={craftSlot(course.category)}
         sizes="(min-width: 1024px) 55vw, 100vw"
         className="col-span-7 h-[84%] rounded-t-[200px]"
+        fallback={<CraftCurriculum course={course} />}
       />
       <div className="col-span-5">
         <p className="text-eyebrow font-medium uppercase tracking-[0.24em] text-rose-deep">

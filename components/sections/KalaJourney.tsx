@@ -1,4 +1,5 @@
 import { JOURNEY_INTRO, JOURNEY_STAGES } from "@/data/journey";
+import { hasPhotos } from "@/data/images";
 import { ClosingBackdrop } from "@/components/sections/ClosingBackdrop";
 import { ArrowLink } from "@/components/ui/ArrowLink";
 import { Button } from "@/components/ui/Button";
@@ -13,6 +14,13 @@ import { generalEnquiryWhatsAppLink } from "@/lib/whatsapp";
 // its people and hands in view at this shape. Deliberately not varied per stage — earlier each
 // had a different size and offset, which read as uneven rather than designed.
 const STAGE_FRAME = "aspect-[4/3] w-full rounded-t-[96px]";
+
+// Matches JOURNEY_PHOTOS in KalaJourneyPinned: without the photographs the stacked story is
+// typographic too, so phone and desktop stay the same story rather than diverging.
+const JOURNEY_PHOTOS = hasPhotos(
+  JOURNEY_INTRO.slot,
+  ...JOURNEY_STAGES.map((stage) => stage.slot)
+);
 
 // Mobile (<768px) and reduced-motion: a dedicated vertical story. No pinning, no
 // horizontal scroll, shorter reveals — the same Craft → Confidence → Career sequence,
@@ -34,13 +42,15 @@ function KalaJourneyStatic() {
         <Reveal delay={0.16}>
           <p className="mt-6 text-body text-ink-muted">{JOURNEY_INTRO.text}</p>
         </Reveal>
-        <CurtainReveal className="mt-10 rounded-t-[160px]">
-          <ImageSlot
-            slot={JOURNEY_INTRO.slot}
-            sizes="(min-width: 640px) 640px, 100vw"
-            className="aspect-[4/5] w-full"
-          />
-        </CurtainReveal>
+        {JOURNEY_PHOTOS && (
+          <CurtainReveal className="mt-10 rounded-t-[160px]">
+            <ImageSlot
+              slot={JOURNEY_INTRO.slot}
+              sizes="(min-width: 640px) 640px, 100vw"
+              className="aspect-[4/5] w-full"
+            />
+          </CurtainReveal>
+        )}
 
         {JOURNEY_STAGES.map((stage) => (
           <div key={stage.key} className="mt-24">
@@ -58,13 +68,15 @@ function KalaJourneyStatic() {
                 {stage.meta.join("  ·  ")}
               </p>
             </Reveal>
-            <CurtainReveal className={`mt-8 ${STAGE_FRAME}`}>
-              <ImageSlot
-                slot={stage.slot}
-                sizes="(min-width: 640px) 640px, 100vw"
-                className="h-full w-full"
-              />
-            </CurtainReveal>
+            {JOURNEY_PHOTOS && (
+              <CurtainReveal className={`mt-8 ${STAGE_FRAME}`}>
+                <ImageSlot
+                  slot={stage.slot}
+                  sizes="(min-width: 640px) 640px, 100vw"
+                  className="h-full w-full"
+                />
+              </CurtainReveal>
+            )}
           </div>
         ))}
       </div>

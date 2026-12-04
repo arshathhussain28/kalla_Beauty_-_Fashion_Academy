@@ -5,6 +5,16 @@
  * imagery must not stand in for it. Every slot therefore ships with `src: null`,
  * which renders a clearly labelled placeholder (see components/ui/ImageSlot.tsx).
  *
+ * ── One exception: `hero-founder` ────────────────────────────────────────────────────
+ * The site was built out with AI-generated concept images in every slot. They have all
+ * been removed — generated people must not be presented as the academy's students and
+ * trainers — with the single exception of the hero photograph, which the academy asked
+ * to keep in place until a real founder portrait is shot. It is the only `src` here that
+ * is not a real photograph, and it is the next shot to commission.
+ *
+ * Sections whose photographs are gone fall back to text rather than to an empty frame:
+ * see `hasPhotos()` below and components/sections/CraftPlate.tsx.
+ *
  * To go live with a photo: drop the file in /public/images/, set `src` here, and
  * rewrite `alt` to describe what the photograph actually shows. Nothing else changes —
  * every section reads from this registry, and `object-cover` handles any aspect ratio.
@@ -77,115 +87,59 @@ export const imageSlots: Record<ImageSlotKey, ImageSlotDef> = {
     focus: "87% 10%",
   },
   "journey-intro": {
-    src: "/images/journey-intro.jpg",
-    alt: "The founder applying eye makeup to a client while students watch and learn",
+    src: null,
+    alt: "A KALA student practising at the academy",
     label: "Journey · intro — a student practising, natural light, cinematic and unposed",
-    // Square crop of a wide frame: the founder is left of centre, the client at the right
-    // edge. This keeps both in view when the arch frame is narrower than square.
-    focus: "45% 35%",
   },
   "journey-craft": {
-    src: "/images/journey-craft.jpg",
-    alt: "A trainer looks on as a student in a KALA apron applies eyeshadow to a client",
+    src: null,
+    alt: "Hands at work on a KALA craft",
     label: "Journey · Craft — hands at work: brush, needle, cone or pleats, tight crop",
-    // 3:2 source shown in frames from ~1.1 to 4:3. The student's face sits at ~40%, the
-    // trainer's at ~61% and the client's eye at ~83%; anchoring at 72% keeps the student, the
-    // trainer, the brush and the client's eye in view in every frame shape (checked at 1.0,
-    // 1.12, 1.25 and 1.33).
-    focus: "72% 40%",
   },
   "journey-confidence": {
-    src: "/images/journey-confidence.jpg",
-    alt: "A trainer pointing out technique as her student, in a KALA apron, applies eye makeup to a model",
+    src: null,
+    alt: "A KALA trainer guiding a student through a technique",
     label: "Journey · Confidence — trainer and student together, guidance in progress",
-    // A 16:9 frame shown in near-square to 4:3 windows. The trainer's face sits at ~47%, the
-    // student's at ~72% and the model's eye at ~89%; anchoring at 87% keeps all three faces and
-    // the brush in view whatever shape the frame takes (checked at 1.0, 1.12, 1.25 and 1.33 —
-    // the frames are widened to suit, see KalaJourney.tsx and AboutBeliefs.tsx).
-    focus: "87% 35%",
   },
   "journey-career": {
-    src: "/images/journey-career.jpg",
-    alt: "A makeup artist in a KALA apron putting the finishing touches to a bride's look, adjusting her earring",
+    src: null,
+    alt: "Finished work presented by a KALA student",
     label: "Journey · Career — a finished look, garment or drape, presented with pride",
-    // 16:9 source shown in near-square to 5:4 arch frames. The artist sits at ~58% across and
-    // the bride at ~80% (jasmine and jewellery out to ~90%, the observer at ~92%); anchoring at
-    // 96% frames the pair with the bride's necklace and saree intact, whatever shape the frame
-    // takes (checked at 0.9, 1.0, 1.12 and 1.25).
-    focus: "96% 40%",
   },
   "journey-closing": {
-    src: "/images/journey-closing.jpg",
-    // Decorative backdrop for the "Craft Your Confidence." close — objects only, no people.
+    src: null,
     alt: "",
     label: "Journey · Closing — flat lay of the five crafts' tools, objects at the edges, calm centre",
-    // 16:9 flat lay: makeup brushes, towel, comb and henna cones fill the left ~31%, silk, thread
-    // and a tape measure the right ~33%, and the middle 31–67% is plain. ClosingBackdrop draws it
-    // as two halves (the left half pinned to the image's left edge, the right half to its right)
-    // so those clusters stay in view whatever shape the frame has — no `focus` here on purpose.
   },
   "craft-makeup": {
-    src: "/images/craft-makeup.jpg",
-    alt: "A makeup artist in a KALA apron applying eyeshadow with a fine brush to a bride-to-be",
+    src: null,
+    alt: "Makeup training in progress at KALA",
     label: "Makeup — trainer or student at work, close and natural",
-    // 3:2 source shown in tall 4:5 arch frames (home craft section, courses index, the
-    // Makeup course page). The artist's face sits at ~49%, her hand and brush at ~68% and the
-    // bride's closed eye at ~76%; anchoring at 74% keeps all three, and most of the bride's
-    // face, in the 4:5 window (checked at 0.8, 1.0 and 1.25 too).
-    focus: "74% 40%",
   },
   "craft-beauty": {
-    src: "/images/craft-beauty.jpg",
-    alt: "A trainer pointing out technique as a beautician in a KALA apron gives a client a facial",
+    src: null,
+    alt: "Beauty training in progress at KALA",
     label: "Beauty — facial, threading or hair care in progress",
-    // A very wide (~2:1) photograph: the trainer's face sits at ~41%, the beautician's at ~71%
-    // and the client's face and hands at ~64%. In 4:5 frames the window is only ~40% of the
-    // width, so anchoring at 67% centres the facial and the beautician's face with the trainer's
-    // smile and pointing hand entering at the left; in the landscape frames (1.0 to ~1.33) the
-    // window is wide enough that the same anchor brings the trainer's whole face into view too.
-    focus: "67% 40%",
   },
   "craft-mehendi": {
-    src: "/images/craft-mehendi.jpg",
-    alt: "A trainer guides a student in a KALA apron as she draws a bridal mehendi design with a cone",
+    src: null,
+    alt: "Mehendi training in progress at KALA",
     label: "Mehendi — hands, cone work, an intricate bridal design",
-    // 16:9 source shown in 4:5 arch frames up to ~1.33 landscape. The student's face sits at
-    // ~44%, the trainer's at ~68% and the cone and henna hand at ~45–66%; anchoring at 60% keeps
-    // both faces and the design in view in every frame (checked at 0.8, 1.0, 1.18 and 1.33).
-    focus: "60% 40%",
   },
   "craft-saree": {
-    src: "/images/craft-saree.jpg",
-    alt: "A trainer guides a student in a KALA apron as she pleats and drapes a bridal silk saree",
+    src: null,
+    alt: "Saree draping and pre-pleating training in progress at KALA",
     label: "Saree — hands arranging pleats, bridal draping",
-    // 16:9 source shown in 4:5 arch frames up to ~1.33 landscape. The trainer's face sits at
-    // ~36%, the student's at ~54%, the pleating hands at ~65% and the model's face at ~74%.
-    // Anchoring at 62% keeps the student, the pleating and the model's face in the tall 4:5
-    // window with the trainer's face just entering at the left; from 1.0 up the whole group fits
-    // (checked at 0.8, 1.0, 1.18 and 1.33).
-    focus: "62% 40%",
   },
   "craft-fashion": {
-    src: "/images/craft-fashion.jpg",
-    alt: "A trainer shows a student in a KALA apron how to mark a pattern on fabric",
+    src: null,
+    alt: "Tailoring and fashion training in progress at KALA",
     label: "Fashion — measuring, cutting, sewing a blouse",
-    // 3:2 source shown in 4:5 arch frames up to ~1.33 landscape. The student's face sits at ~47%
-    // and the trainer's at ~70%, with the chalk hand at ~45% and the trainer's pointing hand at
-    // ~62%. Anchoring at 70% keeps both faces, the pattern and both hands in the tall 4:5
-    // window, and keeps the wall logo out of it (checked at 0.8, 1.0, 1.18 and 1.33).
-    focus: "70% 40%",
   },
   "story-classroom": {
-    src: "/images/story-classroom.jpg",
-    alt: "A trainer guides a student in a KALA apron as she brushes blush onto a client's cheek",
+    src: null,
+    alt: "A KALA trainer correcting a student's technique",
     label: "Method — trainer correcting a student, hands in frame",
-    // 3:2 source shown in 4:5 frames only (home story section, About experience). The About
-    // frame is drawn ~20% taller than it shows (its parallax drift), so its window is narrower
-    // (~45% of the width) than the home one (~53%). The trainer's face sits at ~38%, the
-    // student's at ~58% and the brush at ~74%; anchoring at 52% keeps both faces, the
-    // trainer's guiding hand and the brush nib in view in both, with the wall logo partly
-    // visible behind them.
-    focus: "52% 40%",
   },
   "made-makeup": {
     src: null,
@@ -235,21 +189,14 @@ export const imageSlots: Record<ImageSlotKey, ImageSlotDef> = {
 
   // ── Why KALA ───────────────────────────────────────────────────────────────
   "why-hero": {
-    src: "/images/why-hero.jpg",
-    alt: "A student in a KALA apron sketches a fashion design while her trainer points out a detail",
+    src: null,
+    alt: "A KALA student mid-technique",
     label: "Why KALA — a student mid-technique, natural light, editorial crop (4:5)",
-    // The source is 4:5 — the same shape as the arch frame — so nothing is cropped and no focus
-    // point is needed. The arch (a full semicircle on top) clears the trainer's hair and both
-    // faces; the student's face sits at ~36% down and the trainer's at ~21%.
   },
   "why-craft": {
-    src: "/images/why-craft.jpg",
-    alt: "A student in a KALA apron stitches a pleat while her trainer guides her hands",
+    src: null,
+    alt: "Close-up of hands working at KALA",
     label: "Craft — close-up of hands working: brush, needle, cone or pleats (4:5)",
-    // 4:5 source. The frame sits inside a Parallax, which draws the photograph 20% taller than
-    // the frame shows, so the visible window is ~17% narrower than the source: centred, it holds
-    // both faces, the needle and the trainer's guiding hand (the student's face at ~32% across,
-    // the trainer's at ~75%). No focus point needed.
   },
   "why-watch": {
     src: null,
@@ -304,10 +251,9 @@ export const imageSlots: Record<ImageSlotKey, ImageSlotDef> = {
 
   // ── People (Why KALA + About) ──────────────────────────────────────────────
   "people-founder": {
-    src: "/images/people-founder.jpg",
+    src: null,
     alt: "Portrait of the founder of KALA Beauty & Fashion Academy",
     label: "The founder — environmental portrait in the academy (3:4)",
-    focus: "50% 25%",
   },
   "people-trainer": {
     src: null,

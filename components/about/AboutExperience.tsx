@@ -5,17 +5,23 @@ import { ClipReveal } from "@/components/editorial/ClipReveal";
 import { Parallax } from "@/components/editorial/Parallax";
 import { ImageSlot } from "@/components/ui/ImageSlot";
 import { Reveal } from "@/components/ui/Reveal";
+import { cn } from "@/lib/utils";
 
 // Two overlapping photographs on the left, the standards on the right. The list is the
 // client's own "Why Choose KALA" set (single source of truth in data/courses.ts) rather
 // than anything restated here, so it can never drift from the course pages.
 // The small second photograph overlaps the first; until it exists the first stands alone.
 export function AboutExperience() {
+  // The lead photograph carries the left half. Without it the standards — the client's own
+  // "Why Choose KALA" set — take the section and read as a ruled index across the width,
+  // which is what they were before they were put beside a picture.
+  const hasLead = hasPhotos("story-classroom");
   const hasSecond = hasPhotos("made-student");
 
   return (
     <section className="bg-white px-6 py-20 lg:px-12 lg:py-32">
       <div className="mx-auto grid max-w-[1200px] gap-14 lg:grid-cols-12 lg:items-center lg:gap-8">
+        {hasLead && (
         <div className={`relative lg:col-span-6 ${hasSecond ? "lg:pb-24" : ""}`}>
           <ClipReveal className="aspect-[4/5] w-full lg:w-[78%]">
             <Parallax className="h-full w-full" amount={4}>
@@ -39,8 +45,9 @@ export function AboutExperience() {
             </ClipReveal>
           )}
         </div>
+        )}
 
-        <div className="lg:col-span-6">
+        <div className={cn(hasLead ? "lg:col-span-6" : "lg:col-span-10 lg:col-start-2")}>
           <Reveal>
             <p className="text-eyebrow font-medium uppercase tracking-[0.24em] text-rose-deep">
               {ABOUT_EXPERIENCE.eyebrow}
@@ -48,7 +55,7 @@ export function AboutExperience() {
             <h2 className="mt-4 text-h1 font-display font-semibold leading-[1.1] tracking-[0.01em] text-ink">
               {ABOUT_EXPERIENCE.title}
             </h2>
-            <p className="mt-5 max-w-md text-body text-ink-muted">{ABOUT_EXPERIENCE.text}</p>
+            <p className="mt-5 max-w-xl text-body text-ink-muted">{ABOUT_EXPERIENCE.text}</p>
           </Reveal>
 
           <Reveal delay={0.12}>

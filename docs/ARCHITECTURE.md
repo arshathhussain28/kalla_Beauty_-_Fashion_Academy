@@ -493,14 +493,20 @@ names and invented titles cannot reach a visitor.
 
 ## What's still open
 
-- **Photography** — 15 of the 54 slots in `data/images.ts` now carry a photograph (hero,
-  founder, the three journey stages, the five course crafts, the "learn professionally"
-  story frame, the two Why KALA frames and the closing flat-lay backdrop); the other 39 are still empty frames, each `label` being the shot brief. Exact
-  file names and pixel sizes are in [`IMAGE-BRIEF.md`](IMAGE-BRIEF.md). The photographs wired
-  so far are AI-generated or AI-assisted concepts (the founder, a uniform and wall signage
-  that are not the academy's real ones), so they are placeholders for review — authentic
-  photography of the real academy is still the goal, and the brand doc is explicit that
-  authentic beats stock.
+- **Photography** — 1 of the 54 slots in `data/images.ts` carries a photograph: the hero.
+  The site had been built out with 15 AI-generated concept images (a founder likeness, a
+  uniform and wall signage that are not the academy's); 14 have been removed, because
+  generated people must not be presented as the academy's real students and trainers. The
+  hero stays by the academy's explicit instruction until a real founder portrait is shot,
+  and is the next thing to commission. Exact file names and pixel sizes are in
+  [`IMAGE-BRIEF.md`](IMAGE-BRIEF.md); each empty slot's `label` is its shot brief.
+
+  Nothing shows an empty frame as a result. Sections built around a photograph either fall
+  back to text (the KALA Journey becomes a typographic pinned sequence; Why KALA's hero,
+  About's story and beliefs, and the course hero drop their frames and widen) or keep the
+  frame's shape and fill it with real content (`components/ui/TypePlate.tsx` — the craft
+  arch now carries the course's curriculum). `ImageSlot`'s `fallback` prop is what lets a
+  caller choose, and `tests/integrity.spec.ts` asserts no empty frame ever reaches a page.
 - **Client confirmation of one authoritative fee + duration per course** (§5) —
   the single biggest blocker to launch; nothing commercial can go live until this
   is resolved.

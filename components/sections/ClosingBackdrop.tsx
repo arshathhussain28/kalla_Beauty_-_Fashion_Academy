@@ -1,3 +1,4 @@
+import { hasPhotos } from "@/data/images";
 import { ImageSlot } from "@/components/ui/ImageSlot";
 import { cn } from "@/lib/utils";
 
@@ -49,6 +50,11 @@ export function ClosingBackdrop({
   variant?: "frame" | "whole";
   className?: string;
 }) {
+  // The backdrop is decoration, not content: the closing words stand on their own, so with
+  // no photograph registered there is nothing to degrade to. (The flat lay is objects only,
+  // no people, so it is a photograph the academy can shoot itself.)
+  if (!hasPhotos("journey-closing")) return null;
+
   if (variant === "whole") {
     return (
       <div aria-hidden="true" className={cn("pointer-events-none", className)}>

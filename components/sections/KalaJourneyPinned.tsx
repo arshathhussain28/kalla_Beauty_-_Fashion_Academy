@@ -3,7 +3,7 @@
 import { m, useMotionValueEvent, useScroll, type MotionValue } from "framer-motion";
 import { useRef, useState } from "react";
 import { JOURNEY_INTRO, JOURNEY_STAGES, type JourneyStage } from "@/data/journey";
-import type { ImageSlotKey } from "@/data/images";
+import { hasPhotos, type ImageSlotKey } from "@/data/images";
 import { ArrowLink } from "@/components/ui/ArrowLink";
 import { ClosingBackdrop } from "@/components/sections/ClosingBackdrop";
 import { Button } from "@/components/ui/Button";
@@ -22,6 +22,22 @@ import { generalEnquiryWhatsAppLink } from "@/lib/whatsapp";
 const STATE_COUNT = 5;
 const SEG = 1 / STATE_COUNT;
 const FADE = 0.05;
+
+/**
+ * Whether the journey has its photographs. Without them the section becomes typographic:
+ * the image column goes and the words take the whole stage, centred, instead of sitting in
+ * a 40% column beside an empty frame. Every piece of motion — the pinned scroll, the
+ * cross-fades, the progress rail, the closing line — is unchanged either way.
+ */
+const JOURNEY_PHOTOS = hasPhotos(
+  JOURNEY_INTRO.slot,
+  ...JOURNEY_STAGES.map((stage) => stage.slot)
+);
+
+/** The headline scale: beside a photograph, or holding the stage on its own. */
+const JOURNEY_TITLE = JOURNEY_PHOTOS
+  ? "text-[40px] lg:text-display"
+  : "text-[44px] lg:text-[clamp(72px,8vw,128px)]";
 
 const REVEAL_ZOOM_FROM = 1.18;
 const CLIP_HIDDEN = "inset(100% 0% 0% 0%)";
@@ -57,10 +73,17 @@ function IntroLayer({ progress }: { progress: MotionValue<number> }) {
         <p className="text-eyebrow font-medium uppercase tracking-[0.24em] text-rose-deep">
           {JOURNEY_INTRO.eyebrow}
         </p>
-        <h2 className="mt-5 text-[40px] font-display font-semibold leading-[1.05] tracking-[0.01em] text-ink lg:text-display">
+        <h2
+          className={cn(
+            "mt-5 font-display font-semibold leading-[1.02] tracking-[0.01em] text-ink",
+            JOURNEY_TITLE
+          )}
+        >
           {JOURNEY_INTRO.title}
         </h2>
-        <p className="mt-6 max-w-md text-body text-ink-muted">{JOURNEY_INTRO.text}</p>
+        <p className={cn("mt-6 text-body text-ink-muted", JOURNEY_PHOTOS ? "max-w-md" : "mx-auto max-w-xl")}>
+          {JOURNEY_INTRO.text}
+        </p>
       </m.div>
     </m.div>
   );
@@ -81,17 +104,36 @@ function StageLayer({
 
   return (
     <m.div data-reveal style={{ opacity, y }} className="[grid-area:1/1]">
-      <p className="flex items-center gap-4 text-eyebrow font-medium uppercase tracking-[0.24em]">
+      <p
+        className={cn(
+          "flex items-center gap-4 text-eyebrow font-medium uppercase tracking-[0.24em]",
+          !JOURNEY_PHOTOS && "justify-center"
+        )}
+      >
         <span className="text-rose-deep">{stage.number} / 03</span>
         <span className="h-px w-10 bg-rose" aria-hidden="true" />
         <span className="text-ink-muted">{JOURNEY_INTRO.eyebrow}</span>
       </p>
-      <h3 className="mt-4 text-[40px] font-display font-semibold leading-[1.05] tracking-[0.01em] text-ink lg:text-display">
+      <h3
+        className={cn(
+          "mt-6 font-display font-semibold leading-[1.02] tracking-[0.01em] text-ink",
+          JOURNEY_TITLE
+        )}
+      >
         {stage.title}
       </h3>
-      <p className="mt-3 text-[22px] leading-snug text-ink">{stage.tagline}</p>
-      <p className="mt-4 max-w-md text-body text-ink-muted">{stage.copy}</p>
-      <p className="mt-6 text-descriptor uppercase leading-[1.9] tracking-[0.3em] text-rose-deep">
+      <p
+        className={cn(
+          "mt-4 leading-snug text-ink",
+          JOURNEY_PHOTOS ? "text-[22px]" : "text-[22px] lg:text-[30px]"
+        )}
+      >
+        {stage.tagline}
+      </p>
+      <p className={cn("mt-4 text-body text-ink-muted", JOURNEY_PHOTOS ? "max-w-md" : "mx-auto max-w-xl")}>
+        {stage.copy}
+      </p>
+      <p className="mt-8 text-descriptor uppercase leading-[1.9] tracking-[0.3em] text-rose-deep">
         {stage.meta.join("  ·  ")}
       </p>
     </m.div>
@@ -309,13 +351,21 @@ export function KalaJourneyPinned() {
       <div className="sticky top-[72px] h-[calc(100svh-72px)] overflow-clip">
         <m.div data-reveal style={{ opacity: gridOpacity }} className="absolute inset-0">
           <div className="mx-auto flex h-full max-w-[1200px] flex-col gap-8 px-8 pb-16 pt-6 lg:justify-center lg:px-12 lg:py-0">
-            <div className="grid lg:w-[40%] lg:pr-6">
+            <div
+              className={cn(
+                "grid",
+                JOURNEY_PHOTOS
+                  ? "lg:w-[40%] lg:pr-6"
+                  : "mx-auto w-full max-w-[820px] text-center lg:py-10"
+              )}
+            >
               <IntroLayer progress={scrollYProgress} />
               {JOURNEY_STAGES.map((stage, index) => (
                 <StageLayer key={stage.key} progress={scrollYProgress} index={index} stage={stage} />
               ))}
             </div>
 
+            {JOURNEY_PHOTOS && (
             <div className="group relative order-first h-[50%] w-[84%] self-end overflow-hidden rounded-t-[160px] lg:absolute lg:right-0 lg:top-[7%] lg:order-none lg:h-[86%] lg:w-[56%] lg:rounded-none lg:rounded-tl-[200px]">
               <m.div
                 data-reveal
@@ -341,10 +391,16 @@ export function KalaJourneyPinned() {
                 />
               ))}
             </div>
+            )}
           </div>
 
           <ol
-            className="absolute bottom-[72px] left-8 flex items-center gap-6 lg:bottom-6 lg:left-[max(3rem,calc((100%-1200px)/2+3rem))]"
+            className={cn(
+              "absolute bottom-[72px] flex items-center gap-6 lg:bottom-8",
+              JOURNEY_PHOTOS
+                ? "left-8 lg:left-[max(3rem,calc((100%-1200px)/2+3rem))]"
+                : "left-1/2 -translate-x-1/2"
+            )}
             aria-label="Journey progress"
           >
             {JOURNEY_STAGES.map((stage, index) => (

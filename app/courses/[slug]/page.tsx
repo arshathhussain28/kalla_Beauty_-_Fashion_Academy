@@ -17,6 +17,7 @@ import { LeadForm } from "@/components/forms/LeadForm";
 import { Button } from "@/components/ui/Button";
 import { Faq } from "@/components/ui/Faq";
 import { ImageSlot } from "@/components/ui/ImageSlot";
+import { cn } from "@/lib/utils";
 import { CurtainReveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { PageHeading } from "@/components/ui/PageHeading";
@@ -66,6 +67,11 @@ export default async function CoursePage({
     (n): ImageSlotKey => `work-${course.category}-${n}`
   );
   const showWork = hasPhotos(...workSlots);
+  // The hero's arch holds the craft photograph. With none registered the hero becomes
+  // typographic — the course name, its facts and the enquiry across the full width — rather
+  // than a block of copy beside an empty frame. The curriculum is already set out in full
+  // under "What You'll Master" below, so nothing is lost.
+  const showCraftPhoto = hasPhotos(craftSlot(course.category));
   const durationLabel =
     course.duration.status === "confirmed" && course.duration.value
       ? course.duration.value
@@ -94,7 +100,12 @@ export default async function CoursePage({
         }}
       />
       <div className="bg-wine-deep px-6 py-16 text-cream lg:px-12 lg:py-20">
-        <div className="mx-auto grid max-w-[1200px] items-center gap-12 lg:grid-cols-[1.25fr_1fr]">
+        <div
+          className={cn(
+            "mx-auto grid max-w-[1200px] items-center gap-12",
+            showCraftPhoto && "lg:grid-cols-[1.25fr_1fr]"
+          )}
+        >
           <div>
             <PageHeading
               eyebrow={categoryLabel}
@@ -146,14 +157,16 @@ export default async function CoursePage({
             </div>
           </div>
 
-          <ImageSlot
-            slot={craftSlot(course.category)}
-            tone="dark"
-            priority
-            sizes="(min-width: 1024px) 440px, 100vw"
-            className="aspect-[4/5] w-full max-w-md rounded-t-[200px] lg:justify-self-end"
-            imageClassName="kala-settle"
-          />
+          {showCraftPhoto && (
+            <ImageSlot
+              slot={craftSlot(course.category)}
+              tone="dark"
+              priority
+              sizes="(min-width: 1024px) 440px, 100vw"
+              className="aspect-[4/5] w-full max-w-md rounded-t-[200px] lg:justify-self-end"
+              imageClassName="kala-settle"
+            />
+          )}
         </div>
       </div>
 

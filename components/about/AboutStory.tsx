@@ -1,16 +1,21 @@
 import { ABOUT_STORY } from "@/data/about";
+import { hasPhotos } from "@/data/images";
 import { ClipReveal } from "@/components/editorial/ClipReveal";
 import { Parallax } from "@/components/editorial/Parallax";
 import { ImageSlot } from "@/components/ui/ImageSlot";
 import { Reveal } from "@/components/ui/Reveal";
+import { cn } from "@/lib/utils";
 
 // Why KALA exists. The founder portrait leads (5/12), the belief sits beside it in large
 // type, and the brand promise closes the block as a rule-led pull line. No biography is
 // asserted: only the belief and the promise, which are KALA's own words.
 export function AboutStory() {
+  const photo = hasPhotos(ABOUT_STORY.slot);
+
   return (
     <section className="bg-white px-6 py-20 lg:px-12 lg:py-32">
       <div className="mx-auto grid max-w-[1200px] gap-12 lg:grid-cols-12 lg:items-center lg:gap-8">
+        {photo && (
         <figure className="lg:col-span-5">
           <ClipReveal className="aspect-[3/4] w-full">
             <Parallax className="h-full w-full" amount={4}>
@@ -25,8 +30,9 @@ export function AboutStory() {
             {ABOUT_STORY.caption}
           </figcaption>
         </figure>
+        )}
 
-        <div className="lg:col-span-6 lg:col-start-7">
+        <div className={cn(photo ? "lg:col-span-6 lg:col-start-7" : "lg:col-span-8 lg:col-start-3")}>
           <Reveal>
             <p className="text-eyebrow font-medium uppercase tracking-[0.24em] text-rose-deep">
               {ABOUT_STORY.eyebrow}

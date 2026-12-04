@@ -1,4 +1,5 @@
 import Image from "next/image";
+import type { ReactNode } from "react";
 import { imageSlots, type ImageSlotKey } from "@/data/images";
 import { cn } from "@/lib/utils";
 
@@ -14,6 +15,13 @@ interface ImageSlotProps {
   className?: string;
   /** Applied to the photograph (or placeholder) itself — e.g. hover scale. */
   imageClassName?: string;
+  /**
+   * What to render instead of the placeholder while the slot is empty — normally a
+   * <TypePlate>. Use it where the frame's shape carries the composition (an arch, a
+   * pinned stage) so the layout survives without the photograph and the visitor sees
+   * real content rather than a blank. Omit it to hide or gate the section instead.
+   */
+  fallback?: ReactNode;
 }
 
 // While a slot has no photograph, a visitor sees a calm blush frame with a faint KALA
@@ -56,8 +64,22 @@ export function ImageSlot({
   labelPosition = "center",
   className,
   imageClassName,
+  fallback,
 }: ImageSlotProps) {
   const def = imageSlots[slot];
+
+  // A caller that supplied a fallback has said what belongs in this frame without a
+  // photograph, so the placeholder never applies — and neither does `overflow-hidden`'s
+  // only job here, cropping a cover image.
+  if (!def.src && fallback) {
+    return (
+      <div className={cn("relative overflow-hidden", className)}>
+        {/* `grid` stretches a single child to the full frame in both axes, so the fallback
+            fills exactly what the photograph would have, whatever shape the caller set. */}
+        <div className="absolute inset-0 grid">{fallback}</div>
+      </div>
+    );
+  }
 
   return (
     <div className={cn("relative overflow-hidden", className)}>
@@ -73,6 +95,10 @@ export function ImageSlot({
         />
       ) : (
         <div
+          // The marker tests assert on: an empty frame that reached a page is a bug, and
+          // this is what says "empty frame" — not the gradient below, which is only how it
+          // happens to be painted. See tests/integrity.spec.ts.
+          data-photo-pending=""
           {...(SHOW_BRIEFS
             ? { role: "img", "aria-label": `Photograph pending: ${def.label}` }
             : { "aria-hidden": true })}

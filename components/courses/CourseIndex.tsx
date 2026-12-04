@@ -4,6 +4,7 @@ import { craftSlot } from "@/data/images";
 import { ClipReveal } from "@/components/editorial/ClipReveal";
 import { ImageSlot } from "@/components/ui/ImageSlot";
 import { Reveal } from "@/components/ui/Reveal";
+import { TypePlate } from "@/components/ui/TypePlate";
 import { cn } from "@/lib/utils";
 
 // Two facts the client's course document states for the programme as a whole (not per
@@ -45,6 +46,15 @@ function CourseRow({ course, index }: { course: Course; index: number }) {
                 sizes="(min-width: 1024px) 560px, 100vw"
                 className="h-full w-full"
                 imageClassName="transition-transform duration-[1100ms] ease-out group-hover:scale-[1.04]"
+                fallback={
+                  <TypePlate
+                    tone="wine"
+                    eyebrow="The Curriculum"
+                    index={course.modules.map((module) => module.title)}
+                    lead={`${course.modules.length} modules · ${course.level}`}
+                    className="h-full w-full"
+                  />
+                }
               />
             </ClipReveal>
           </Link>
