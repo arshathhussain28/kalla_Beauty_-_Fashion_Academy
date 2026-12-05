@@ -6,6 +6,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import type { GalleryCategory, GalleryItem, GallerySection } from "@/data/gallery";
 import { ArrowLink } from "@/components/ui/ArrowLink";
 import { Lightbox, type LightboxItem } from "@/components/work/Lightbox";
+import { balanceColumns } from "@/lib/masonry";
 import { EASE_CINEMATIC, VIEWPORT_ONCE } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +19,14 @@ import { cn } from "@/lib/utils";
  * is narrow for a portrait and wide for a landscape, and the rest flow in masonry columns.
  * Faces, certificates and hands are therefore never cut, and nothing is upscaled.
  */
+/**
+ * How many supporting frames the homepage shows behind the featured one. The homepage is a
+ * taste of the gallery, not the archive: /gallery holds every frame and the link underneath
+ * carries the full count. Past a run of about ten the section stops reading as a section
+ * and starts reading as a scroll.
+ */
+const HOME_SUPPORTING = 9;
+
 export function HomeGalleryBrowser({
   sections,
 }: {
@@ -26,29 +35,32 @@ export function HomeGalleryBrowser({
   const [filter, setFilter] = useState<GalleryCategory | "all">("all");
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
-  const visible = useMemo(
-    () =>
+  const { featured, rest, items } = useMemo(() => {
+    const pool =
       filter === "all"
         ? sections.flatMap((section) => section.photos)
-        : (sections.find((section) => section.slug === filter)?.photos ?? []),
-    [sections, filter]
-  );
+        : (sections.find((section) => section.slug === filter)?.photos ?? []);
 
-  // The lead frame for the current selection: the one marked featured, else the first.
-  const featured = visible.find((photo) => photo.featured) ?? visible[0];
-  const rest = visible.filter((photo) => photo !== featured);
+    // The lead frame for the current selection: the one marked featured, else the first.
+    const lead = pool.find((photo) => photo.featured) ?? pool[0];
+    const supporting = balanceColumns(
+      pool.filter((photo) => photo !== lead).slice(0, HOME_SUPPORTING),
+      3
+    );
 
-  const items = useMemo<LightboxItem[]>(
-    () =>
-      visible.map((photo) => ({
-        id: photo.src,
-        src: photo.src,
-        alt: photo.alt,
-        label: photo.collection,
-        caption: photo.caption,
-      })),
-    [visible]
-  );
+    // The lightbox browses exactly what is on screen, so prev/next never walks off into
+    // photographs the visitor has no way to see.
+    const shown = lead ? [lead, ...supporting] : [];
+    const lightbox: LightboxItem[] = shown.map((photo) => ({
+      id: photo.src,
+      src: photo.src,
+      alt: photo.alt,
+      label: photo.collection,
+      caption: photo.caption,
+    }));
+
+    return { featured: lead, rest: supporting, items: lightbox };
+  }, [sections, filter]);
 
   const open = useCallback(
     (src: string) => {
@@ -145,16 +157,42 @@ function Caption({ photo, className }: { photo: GalleryItem; className?: string 
 }
 
 /**
- * The lead photograph. Its column follows its shape: a portrait is held narrow so it does
- * not tower down the page, a landscape runs wide. The arch is the brand's one soft shape.
+ * The lead photograph. Its column follows its shape, in three steps rather than two: a tall
+ * portrait is held narrow so it does not tower down the page; a squarish one needs more
+ * width, because at five columns it is too short for its row and leaves the band beside it
+ * reading as a gap rather than as space; a landscape runs wide. The arch is the brand's one
+ * soft shape, and its radius eases off as the frame squares up so the dome never eats
+ * picture. Nothing is cropped to fit any of this — only the column changes.
  */
+const SHAPES = {
+  tall: {
+    frame: "lg:col-span-5",
+    text: "lg:col-start-7",
+    sizes: "(min-width: 1024px) 480px, 100vw",
+    rounded: "rounded-t-[140px] lg:rounded-t-[180px]",
+  },
+  square: {
+    frame: "lg:col-span-6",
+    text: "lg:col-start-8",
+    sizes: "(min-width: 1024px) 600px, 100vw",
+    rounded: "rounded-t-[110px] lg:rounded-t-[140px]",
+  },
+  wide: {
+    frame: "lg:col-span-8",
+    text: "lg:col-start-10",
+    sizes: "(min-width: 1024px) 800px, 100vw",
+    rounded: "rounded-[12px]",
+  },
+} as const;
+
 function Featured({ photo, onOpen }: { photo: GalleryItem; onOpen: (src: string) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   // Gentle drift of the whole frame — not of the image inside it, which would crop it.
   const y = useTransform(scrollYProgress, [0, 1], ["14px", "-14px"]);
 
-  const portrait = photo.height > photo.width;
+  const ratio = photo.width / photo.height;
+  const shape = SHAPES[ratio >= 1 ? "wide" : ratio >= 0.72 ? "square" : "tall"];
 
   return (
     <div
@@ -164,10 +202,7 @@ function Featured({ photo, onOpen }: { photo: GalleryItem; onOpen: (src: string)
       <m.figure
         data-reveal
         style={{ y }}
-        className={cn(
-          "group",
-          portrait ? "lg:col-span-5" : "lg:col-span-8"
-        )}
+        className={cn("group", shape.frame)}
       >
         <button
           type="button"
@@ -181,21 +216,14 @@ function Featured({ photo, onOpen }: { photo: GalleryItem; onOpen: (src: string)
             whileInView={{ clipPath: "inset(0% 0% 0% 0%)" }}
             viewport={VIEWPORT_ONCE}
             transition={{ duration: 1.4, ease: EASE_CINEMATIC }}
-            className={cn(
-              "overflow-hidden",
-              // The arch is the brand's one soft shape, and on a portrait its dome sits in
-              // the empty space above the subject. On a wide group shot the same radius
-              // would be half the frame's height and would eat into the picture, so a wide
-              // frame gets a soft corner instead. Nothing is ever cropped to make a shape.
-              portrait ? "rounded-t-[140px] lg:rounded-t-[180px]" : "rounded-[12px]"
-            )}
+            className={cn("overflow-hidden", shape.rounded)}
           >
             <Image
               src={photo.src}
               alt={photo.alt}
               width={photo.width}
               height={photo.height}
-              sizes={portrait ? "(min-width: 1024px) 480px, 100vw" : "(min-width: 1024px) 800px, 100vw"}
+              sizes={shape.sizes}
           // Never drawn wider than the file is: these came from phone cameras and one of
           // them is only 529 px across after its crop. Blowing a supplied photograph up
           // past its own resolution is the one thing that makes a real picture look worse
@@ -214,10 +242,7 @@ function Featured({ photo, onOpen }: { photo: GalleryItem; onOpen: (src: string)
         whileInView={{ opacity: 1, y: 0 }}
         viewport={VIEWPORT_ONCE}
         transition={{ duration: 0.9, delay: 0.3, ease: EASE_CINEMATIC }}
-        className={cn(
-          "lg:col-span-3",
-          portrait ? "lg:col-start-7" : "lg:col-start-10"
-        )}
+        className={cn("lg:col-span-3", shape.text)}
       >
         <p className="font-display text-h2 font-medium leading-snug tracking-[0.01em] text-wine">
           {photo.caption}
@@ -260,7 +285,7 @@ function Supporting({
             alt={photo.alt}
             width={photo.width}
             height={photo.height}
-            sizes="(min-width: 1024px) 380px, (min-width: 640px) 48vw, 100vw"
+            sizes="(min-width: 1024px) 400px, (min-width: 640px) 48vw, 100vw"
             style={{ maxWidth: photo.width }}
             className="mx-auto h-auto w-full transition-transform duration-[1100ms] ease-out lg:group-hover:scale-[1.04]"
           />

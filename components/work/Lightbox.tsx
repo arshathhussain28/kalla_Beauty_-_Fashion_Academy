@@ -47,7 +47,12 @@ export function Lightbox({ items, index, onClose, onIndexChange }: LightboxProps
 
     return () => {
       document.body.style.overflow = previousOverflow;
-      previousFocus?.focus?.();
+      // `preventScroll` because focus() scrolls its target into view by default, and a
+      // native scroll here would be applied behind Lenis's back and leave the smooth-scroll
+      // position out of step with the browser's. Nothing needs scrolling anyway: the
+      // trigger was on screen when it was clicked and the page is frozen while the dialog
+      // is open. Keyboard users still get focus back exactly where they left it.
+      previousFocus?.focus?.({ preventScroll: true });
     };
   }, [open]);
 

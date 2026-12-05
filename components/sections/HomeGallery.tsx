@@ -19,9 +19,9 @@ import { GalleryLink, HomeGalleryBrowser } from "@/components/sections/HomeGalle
  *     section is absent from every production build. See data/gallery.ts.
  *  2. The files must exist on disk. They are not in git (the repository is public), so a
  *     fresh clone has the code and no photographs.
- *  3. A category must have photographs to appear. The brief names six filters; one with
- *     nothing behind it is left out rather than shown empty — which is why "Training
- *     Sessions" is not there today: no training photography has been supplied.
+ *  3. A category must have photographs to appear. A filter with nothing behind it is left
+ *     out rather than shown empty. All four currently have photographs; the rule still
+ *     stands for any category that loses its last frame.
  *
  * Server component: the filesystem check (2) cannot run in the browser.
  */

@@ -183,7 +183,7 @@ function GallerySection({
  */
 function sizesFor(count: number, portrait: boolean): string {
   if (count === 1) {
-    return portrait ? "(min-width: 640px) 420px, 100vw" : "(min-width: 1024px) 900px, 100vw";
+    return portrait ? "(min-width: 640px) 440px, 100vw" : "(min-width: 1024px) 920px, 100vw";
   }
   if (count === 2) return "(min-width: 640px) 600px, 100vw";
   return "(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw";

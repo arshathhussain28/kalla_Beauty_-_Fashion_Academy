@@ -20,8 +20,12 @@
  *      machine running the preview.
  *
  * To publish once permission is held: set `GALLERY_CONSENT` to "granted", remove the
- * /public/gallery entry from .gitignore, commit the photographs, and redact the
- * handwritten student name on `achievement-01` first (see its note below).
+ * /public/gallery entry from .gitignore, and commit the photographs.
+ *
+ * Before that, two frames need a redaction pass: `achievement-01` carries a handwritten
+ * student name, and the six `batch-certificate-*` frames carry printed ones on the framed
+ * certificates. The certificate artwork itself must be preserved, including the printed
+ * institutional name — only the student's own name is masked.
  */
 
 export type PublicationConsent = "pending" | "granted";
@@ -66,9 +70,13 @@ export const GALLERY_FILTERS: { slug: GalleryCategory; label: string }[] = [
  * The three movements of the First Batch story: learning, being a batch, finishing.
  *
  * A photograph is only part of this story when the academy has said it is — nothing here is
- * inferred from a date, a room or who appears in the frame. Until they tag them, the section
- * does not appear. Which batch was first, when it ran and how many were in it are the
- * academy's facts to state, not this file's to guess.
+ * inferred from a date, a room or who appears in the frame. A section with no tagged
+ * photographs simply does not appear.
+ *
+ * The academy has identified one cohort so far: the training, bridal showcase and makeup /
+ * beautician certificate frames below. Everything else stays untagged. Note what is still
+ * absent, and stays absent until they state it: no dates, no student count, no completion
+ * statistics. The story is told entirely in photographs.
  */
 export type FirstBatchGroup = "training" | "moments" | "certificates";
 
@@ -118,18 +126,178 @@ export interface GalleryCategoryData {
 }
 
 /**
- * Five categories, as specified by the academy. Each photograph was supplied as a PDF page
- * and has had the white page margin and the phone's watermark removed; nothing is upscaled,
- * stretched or recomposed, and natural proportions are preserved throughout.
+ * Eight collections. The original five were supplied as PDF pages and have had the white
+ * page margin and the phone's watermark removed; the three batch-one collections were
+ * supplied as photographs and are cropped only to trim dead space — empty wall above a
+ * subject, bare floor below one. Nothing is upscaled, stretched or recomposed, no frame is
+ * cropped through a person or a certificate, and natural proportions are preserved
+ * throughout: the layouts adapt to the photographs rather than the other way round.
  *
  * Deliberately excluded from this set:
  *  - a frame showing a child (no publication permission is sought for a minor);
  *  - Instagram screenshots carrying the app's own interface (likes, comments, repost);
  *  - a four-up collage, too low-resolution to show at size;
- *  - frames whose dominant branding is AHILA MAKEOVER ARTISTRY, a separate business.
- *    KALA's own banner appears in the inauguration photographs that are included.
+ *  - frames whose SUBJECT is AHILA MAKEOVER ARTISTRY, a separate business — its
+ *    promotional artwork and service list are never used as KALA's own branding.
+ *
+ * That last rule is about what a photograph is of, not what happens to hang on the wall
+ * behind it. The batch-one certificate frames were taken in a reception where both
+ * businesses' banners hang: they are included because the subject of each is a KALA
+ * certificate, legibly KALA-branded, held by the graduate who earned it.
  */
 export const GALLERY_CATEGORIES: GalleryCategoryData[] = [
+  {
+    slug: "batch-one-training",
+    label: "Beauty & Makeup Training",
+    line: "Hair, skin and makeup practicals in the academy's training room.",
+    photos: [
+      {
+        src: "/gallery/training-01.jpg",
+        alt: "A trainer demonstrating a cut on a practice mannequin head while a student watches closely in the academy's training room.",
+        caption: "Cutting practice",
+        width: 1080,
+        height: 1248,
+        category: "training",
+        firstBatchGroup: "training",
+        featured: true,
+      },
+      {
+        src: "/gallery/training-02.jpg",
+        alt: "A trainer sectioning and combing a seated student's hair during a practical class, with the rest of the batch working behind them.",
+        caption: "Sectioning and combing",
+        width: 1200,
+        height: 1450,
+        category: "training",
+        firstBatchGroup: "training",
+      },
+      {
+        src: "/gallery/training-03.jpg",
+        alt: "A student seated at the mirror station having her hair worked on by a trainer, mid-treatment, during a practical session.",
+        caption: "Before the styling",
+        width: 720,
+        height: 1219,
+        category: "training",
+        firstBatchGroup: "training",
+      },
+      {
+        src: "/gallery/training-04.jpg",
+        alt: "A trainer working on a seated student's face at the mirror station, the pair reflected in the mirrors behind them.",
+        caption: "At the mirror",
+        width: 720,
+        height: 1270,
+        category: "training",
+        firstBatchGroup: "training",
+      },
+      {
+        src: "/gallery/training-05.jpg",
+        alt: "A trainer demonstrating a blow-dry with a round brush while two students watch the technique from either side.",
+        caption: "Blow-dry, step by step",
+        width: 1080,
+        height: 612,
+        category: "training",
+        firstBatchGroup: "training",
+      },
+      {
+        src: "/gallery/training-06.jpg",
+        alt: "A threading technique being demonstrated at close quarters while a student follows the hand position.",
+        caption: "Threading practice",
+        width: 1033,
+        height: 1220,
+        category: "training",
+        firstBatchGroup: "training",
+      },
+    ],
+  },
+  {
+    slug: "bridal-showcase",
+    label: "Bridal Showcase",
+    line: "The batch together, in full bridal makeup and draped silk, beneath the academy's banner.",
+    photos: [
+      {
+        src: "/gallery/batch-showcase-01.jpg",
+        alt: "Five bridal looks in silk sarees and gold jewellery, with the rest of the batch standing behind them beneath the KALA Beauty & Fashion Academy banner.",
+        caption: "Bridal looks, finished",
+        width: 900,
+        height: 807,
+        category: "achievements",
+        firstBatchGroup: "moments",
+        featured: true,
+      },
+      {
+        src: "/gallery/batch-showcase-02.jpg",
+        alt: "The whole batch photographed on the academy stage, bridal models in draped silk at the front and the rest of the students behind.",
+        caption: "The batch, on the day",
+        width: 900,
+        height: 1250,
+        category: "achievements",
+        firstBatchGroup: "moments",
+      },
+    ],
+  },
+  {
+    slug: "batch-one-certificates",
+    label: "Makeup & Beautician Certificate Distribution",
+    // The course names below are read off the certificates in the frames, which are legible.
+    // Nothing here is inferred from what anyone is wearing or from who appears beside whom.
+    line: "Certificates presented on completion of the Makeup Artist and Advanced Beautician and Makeup Artist courses.",
+    photos: [
+      {
+        src: "/gallery/batch-certificate-01.jpg",
+        alt: "Five graduates holding their framed KALA Beauty & Fashion Academy course completion certificates, standing with the academy's founder beneath the KALA banner.",
+        caption: "The batch, certified",
+        width: 1600,
+        height: 900,
+        category: "certificates",
+        firstBatchGroup: "certificates",
+        featured: true,
+      },
+      {
+        src: "/gallery/batch-certificate-02.jpg",
+        alt: "A graduate receiving her framed Makeup Artist Course completion certificate from the academy's founder at the certificate presentation.",
+        caption: "Makeup Artist Course",
+        width: 900,
+        height: 1126,
+        category: "certificates",
+        firstBatchGroup: "certificates",
+      },
+      {
+        src: "/gallery/batch-certificate-03.jpg",
+        alt: "A graduate receiving her framed Advanced Beautician and Makeup Artist Course completion certificate from the academy's founder.",
+        caption: "Advanced Beautician & Makeup Artist",
+        width: 900,
+        height: 1126,
+        category: "certificates",
+        firstBatchGroup: "certificates",
+      },
+      {
+        src: "/gallery/batch-certificate-04.jpg",
+        alt: "A graduate holding her framed Advanced Beautician and Makeup Artist Course completion certificate beside the academy's founder.",
+        caption: "Advanced Beautician & Makeup Artist",
+        width: 900,
+        height: 1126,
+        category: "certificates",
+        firstBatchGroup: "certificates",
+      },
+      {
+        src: "/gallery/batch-certificate-05.jpg",
+        alt: "A graduate holding her framed Makeup Artist Course completion certificate beside the academy's founder at the presentation.",
+        caption: "Makeup Artist Course",
+        width: 900,
+        height: 1126,
+        category: "certificates",
+        firstBatchGroup: "certificates",
+      },
+      {
+        src: "/gallery/batch-certificate-06.jpg",
+        alt: "A graduate holding her framed Advanced Beautician and Makeup Artist Course completion certificate beside the academy's founder.",
+        caption: "Advanced Beautician & Makeup Artist",
+        width: 900,
+        height: 1126,
+        category: "certificates",
+        firstBatchGroup: "certificates",
+      },
+    ],
+  },
   {
     slug: "inauguration",
     label: "Academy Inauguration",
@@ -191,7 +359,6 @@ export const GALLERY_CATEGORIES: GalleryCategoryData[] = [
         width: 1210,
         height: 540,
         category: "certificates",
-        featured: true,
       },
       {
         src: "/gallery/tailoring-certificates-02.jpg",

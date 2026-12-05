@@ -18,11 +18,11 @@ import { FirstBatchStory } from "@/components/sections/FirstBatchStory";
  * grid of similar photographs.
  *
  * ── What this section will not say ───────────────────────────────────────────────────
- * No dates, no student counts, no completion statistics, and no claim about which batch
- * was first. A photograph joins this story only when the academy tags it
- * (`firstBatchGroup` in data/gallery.ts) — never because of when a file was added, what
- * room it was taken in, or who is in it. None are tagged yet, so the section does not
- * appear; it will the moment they are, with no further code change.
+ * No dates, no student counts, no completion statistics. A photograph joins this story
+ * only when the academy tags it (`firstBatchGroup` in data/gallery.ts) — never because of
+ * when a file was added, what room it was taken in, or who is in it. The academy has
+ * identified one cohort; a movement with nothing tagged to it still does not render, and
+ * the section as a whole disappears again if the tags do.
  */
 export function FirstBatch() {
   if (!GALLERY_VISIBLE) return null;

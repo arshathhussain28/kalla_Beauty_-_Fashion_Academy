@@ -122,8 +122,12 @@ Two separate things enforce that, and both have to be undone deliberately:
 
 ### To publish the gallery, once permission is held
 
-1. Redact the handwritten student name on the certificate in `achievement-01.jpg` — it is
-   legible at full size.
+1. Redact the student names on the certificates that show them, and only the names —
+   the certificate artwork and its printed institutional name stay as they are:
+   - `achievement-01.jpg` — a handwritten name, legible at full size.
+   - `batch-certificate-02.jpg` through `batch-certificate-06.jpg` — printed names on the
+     framed certificates, legible at full size. (`batch-certificate-01.jpg`, the group
+     photograph, is far enough back that no name can be read.)
 2. Remove the `/public/gallery/` entry from `.gitignore`.
 3. Set `GALLERY_CONSENT` to `"granted"` in `data/gallery.ts`.
 4. Rewrite `tests/gallery.spec.ts`: it currently asserts the page is *unreachable*, which is
@@ -134,23 +138,25 @@ Two separate things enforce that, and both have to be undone deliberately:
 ### The same photographs on the homepage
 
 The homepage section **"Real Learning. Real Skills. Real Achievements."** shows the same
-photographs under a second, simpler set of headings. The five groups above are *collections*
-— which course, which event, kept separate because the saree and tailoring batches are
+photographs under a second, simpler set of headings. The groups above are *collections* —
+which course, which event, kept separate because the saree and tailoring batches are
 different courses. The homepage filters are *what the photograph shows*. One photograph has
 both, so nothing is duplicated or re-filed.
 
-| Homepage filter | `category` | Has photographs today |
+| Homepage filter | `category` | Photographs today |
 | --- | --- | --- |
-| All Moments | — (everything) | yes |
-| Training Sessions | `training` | **no** — nothing supplied yet |
-| First Batch | `firstBatchGroup` | **no** — nothing tagged yet |
-| Student Achievements | `achievements` | yes |
-| Certificate Distribution | `certificates` | yes |
-| Academy Events | `events` | yes |
+| All Moments | — (everything) | 23 |
+| Training Sessions | `training` | 6 |
+| Student Achievements | `achievements` | 3 |
+| Certificate Distribution | `certificates` | 12 |
+| Academy Events | `events` | 3 |
 
-A filter with no photographs behind it is **not shown** — never shown empty. So "Training
-Sessions" will appear by itself the moment the first training photograph is added, with no
-code change.
+A filter with no photographs behind it is **not shown** — never shown empty. That rule still
+applies if a category ever loses its last frame.
+
+The homepage shows the lead photograph plus nine more per filter, then links to `/gallery`
+for the rest (`HOME_SUPPORTING` in `components/sections/HomeGalleryBrowser.tsx`). The
+homepage is a taste; `/gallery` is the archive.
 
 ### The First Batch section
 
@@ -158,17 +164,18 @@ code change.
 movements: First Batch Training → First Batch Group Moments → First Batch Certificate
 Distribution.
 
-It is built and hidden, because **nothing in the supplied photographs says which batch was
-first.** That is the academy's fact to state, not something to infer from a date or a room.
-To turn the section on, add `firstBatchGroup` to each photograph the academy confirms:
+The academy has identified one cohort so far: 14 photographs are tagged — 6 training, 2
+group moments, 6 certificate presentations. Which batch was first is the academy's fact to
+state, never something inferred from a date or a room, so a photograph joins only when they
+confirm it:
 
 ```ts
 firstBatchGroup: "training",      // or "moments", or "certificates"
 ```
 
-The section appears as soon as one photograph carries it. It will never print a date, a
-student count or a completion statistic — if the academy wants those stated, they have to be
-added as copy and checked first.
+A movement with nothing tagged to it does not render, and the whole section disappears again
+if the tags do. It will never print a date, a student count or a completion statistic — if
+the academy wants those stated, they have to be added as copy and checked first.
 
 ### Adding or removing a photograph
 

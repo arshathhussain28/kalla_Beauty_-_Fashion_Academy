@@ -1,10 +1,11 @@
 "use client";
 
-import { m, useScroll } from "framer-motion";
+import { m, useScroll, useTransform } from "framer-motion";
 import Image from "next/image";
 import { useCallback, useMemo, useRef, useState } from "react";
 import type { FirstBatchGroup, GalleryItem, GallerySection } from "@/data/gallery";
 import { Lightbox, type LightboxItem } from "@/components/work/Lightbox";
+import { balanceColumns } from "@/lib/masonry";
 import { EASE_CINEMATIC, VIEWPORT_ONCE } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -13,7 +14,7 @@ import { cn } from "@/lib/utils";
  * scroll — the same device the About page uses for Craft → Confidence → Career, because
  * this is the same kind of progression and should read as one.
  *
- * Each movement leads with its largest photograph and sets the rest beside it at their own
+ * Each movement leads with one photograph and sets the rest around it at their own
  * proportions. Nothing is cropped to a grid.
  */
 export function FirstBatchStory({
@@ -49,7 +50,7 @@ export function FirstBatchStory({
 
   return (
     <>
-      <ol ref={ref} className="relative mt-16 space-y-20 pl-8 lg:mt-24 lg:space-y-28 lg:pl-10">
+      <ol ref={ref} className="relative mt-16 space-y-20 pl-8 lg:mt-24 lg:space-y-32 lg:pl-10">
         <span
           aria-hidden="true"
           className="absolute bottom-0 left-[7px] top-0 w-px bg-border"
@@ -90,16 +91,25 @@ function Movement({
   number: string;
   onOpen: (src: string) => void;
 }) {
-  // The widest frame leads: a group shot carries a movement better than a tight portrait.
-  const lead = section.photos.reduce((widest, photo) =>
-    photo.width / photo.height > widest.width / widest.height ? photo : widest
+  // The lead frame: the one the academy marked featured, else the widest — a group shot
+  // carries a movement better than a tight portrait.
+  const widest = section.photos.reduce((current, photo) =>
+    photo.width / photo.height > current.width / current.height ? photo : current
   );
+  const lead = section.photos.find((photo) => photo.featured) ?? widest;
   const rest = section.photos.filter((photo) => photo !== lead);
-  // The columns follow the lead's shape. A portrait given seven columns is drawn over a
-  // thousand pixels tall and swallows the movement; held to five it leads without
+
+  // The lead's own shape decides the frame it gets. A portrait given seven columns is drawn
+  // over a thousand pixels tall and swallows the movement; held narrower it leads without
   // dominating, and the rest get the room instead. Nothing is cropped either way.
   const tall = lead.height > lead.width;
-  const split = rest.length > 0;
+
+  // Two shapes, chosen by how much there is to show. One or two supporting frames sit
+  // beside the lead. Three or more get a run of their own underneath it, because a single
+  // column of five portraits stacked beside one landscape frame is a column a metre tall —
+  // and because nothing may be silently dropped to make a layout fit.
+  const beside = rest.length > 0 && rest.length <= 2;
+  const below = rest.length > 2;
 
   return (
     <li className="relative">
@@ -130,65 +140,106 @@ function Movement({
         {section.line && <p className="mt-3 text-body text-ink-muted">{section.line}</p>}
       </m.div>
 
-      <div className={cn("mt-8 grid gap-6", split && "lg:grid-cols-12 lg:items-start")}>
-        <Frame
-          photo={lead}
-          className={cn(split && (tall ? "lg:col-span-5" : "lg:col-span-7"))}
-          sizes={
-            !split
-              ? "(min-width: 1024px) 1100px, 100vw"
-              : tall
-                ? "(min-width: 1024px) 480px, 100vw"
-                : "(min-width: 1024px) 680px, 100vw"
-          }
-          // The arch only where its dome sits in empty space above the subject; a wide
-          // frame would lose picture to the curve, so it gets a soft corner instead.
-          rounded={tall ? "lg:rounded-t-[120px]" : ""}
-          onOpen={onOpen}
-        />
+      {below ? (
+        <div className="mt-8">
+          <LeadFrame
+            photo={lead}
+            className={tall ? "mx-auto w-full max-w-[560px]" : ""}
+            sizes={tall ? "(min-width: 1024px) 560px, 100vw" : "(min-width: 1024px) 1160px, 100vw"}
+            rounded={tall ? "lg:rounded-t-[140px]" : ""}
+            onOpen={onOpen}
+          />
 
-        {split && (
-          <div
-            className={cn(
-              "grid gap-6 sm:grid-cols-2",
-              tall ? "lg:col-span-6 lg:col-start-7 lg:grid-cols-2" : "lg:col-span-5 lg:grid-cols-1"
-            )}
-          >
-            {rest.slice(0, 4).map((photo, index) => (
+          {/* Masonry, exactly as the homepage gallery does it: the supporting frames keep
+              their own proportions and flow into whichever column has room. */}
+          <div className="mt-6 gap-6 sm:columns-2 lg:mt-10 lg:columns-3 [&>*]:mb-6">
+            {balanceColumns(rest, 3).map((photo, index) => (
               <Frame
                 key={photo.src}
                 photo={photo}
-                delay={0.12 * (index + 1)}
-                sizes={
-                  tall
-                    ? "(min-width: 1024px) 280px, (min-width: 640px) 46vw, 100vw"
-                    : "(min-width: 1024px) 440px, (min-width: 640px) 46vw, 100vw"
-                }
+                delay={Math.min(index, 4) * 0.1}
+                className="break-inside-avoid"
+                sizes="(min-width: 1024px) 400px, (min-width: 640px) 46vw, 100vw"
                 onOpen={onOpen}
               />
             ))}
           </div>
-        )}
-      </div>
+        </div>
+      ) : (
+        <div className={cn("mt-8 grid gap-6", beside && "lg:grid-cols-12 lg:items-start")}>
+          <Frame
+            photo={lead}
+            className={cn(beside && (tall ? "lg:col-span-5" : "lg:col-span-7"))}
+            sizes={
+              !beside
+                ? "(min-width: 1024px) 1100px, 100vw"
+                : tall
+                  ? "(min-width: 1024px) 480px, 100vw"
+                  : "(min-width: 1024px) 680px, 100vw"
+            }
+            // The arch only where its dome sits in empty space above the subject; a wide
+            // frame would lose picture to the curve, so it gets a soft corner instead.
+            rounded={tall ? "lg:rounded-t-[120px]" : ""}
+            onOpen={onOpen}
+          />
+
+          {beside && (
+            <div
+              className={cn(
+                "grid gap-6 sm:grid-cols-2",
+                tall
+                  ? "lg:col-span-6 lg:col-start-7 lg:grid-cols-2"
+                  : "lg:col-span-5 lg:grid-cols-1"
+              )}
+            >
+              {rest.map((photo, index) => (
+                <Frame
+                  key={photo.src}
+                  photo={photo}
+                  delay={0.12 * (index + 1)}
+                  sizes={
+                    tall
+                      ? "(min-width: 1024px) 300px, (min-width: 640px) 46vw, 100vw"
+                      : "(min-width: 1024px) 480px, (min-width: 640px) 46vw, 100vw"
+                  }
+                  onOpen={onOpen}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </li>
   );
 }
 
-function Frame({
-  photo,
-  sizes,
-  delay = 0,
-  rounded = "",
-  className,
-  onOpen,
-}: {
+/**
+ * The lead frame of a movement, with a gentle scroll-linked drift — of the whole frame, not
+ * of the image inside it, which would crop it. Same device as the homepage gallery's
+ * featured photograph, so the two sections move alike.
+ */
+function LeadFrame(props: Omit<FrameProps, "delay">) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], ["12px", "-12px"]);
+
+  return (
+    <m.div ref={ref} data-reveal style={{ y }}>
+      <Frame {...props} />
+    </m.div>
+  );
+}
+
+interface FrameProps {
   photo: GalleryItem;
   sizes: string;
   delay?: number;
   rounded?: string;
   className?: string;
   onOpen: (src: string) => void;
-}) {
+}
+
+function Frame({ photo, sizes, delay = 0, rounded = "", className, onOpen }: FrameProps) {
   return (
     <m.figure
       data-reveal
@@ -204,7 +255,12 @@ function Frame({
         aria-label={`View larger: ${photo.caption}`}
         className="block w-full cursor-zoom-in"
       >
-        <div
+        <m.div
+          data-reveal
+          initial={{ clipPath: "inset(0% 0% 100% 0%)" }}
+          whileInView={{ clipPath: "inset(0% 0% 0% 0%)" }}
+          viewport={VIEWPORT_ONCE}
+          transition={{ duration: 1.2, delay, ease: EASE_CINEMATIC }}
           className={cn(
             "overflow-hidden rounded-[10px] transition-shadow duration-700 lg:group-hover:shadow-[0_18px_48px_-24px_rgba(90,20,45,0.45)]",
             rounded
@@ -216,14 +272,14 @@ function Frame({
             width={photo.width}
             height={photo.height}
             sizes={sizes}
-          // Never drawn wider than the file is: these came from phone cameras and one of
-          // them is only 529 px across after its crop. Blowing a supplied photograph up
-          // past its own resolution is the one thing that makes a real picture look worse
-          // than no picture, so the frame gives way instead and the image sits centred.
+            // Never drawn wider than the file is: these came from phone cameras and one of
+            // them is only 529 px across after its crop. Blowing a supplied photograph up
+            // past its own resolution is the one thing that makes a real picture look worse
+            // than no picture, so the frame gives way instead and the image sits centred.
             style={{ maxWidth: photo.width }}
             className="mx-auto h-auto w-full transition-transform duration-[1100ms] ease-out lg:group-hover:scale-[1.04]"
           />
-        </div>
+        </m.div>
       </button>
       <figcaption className="mt-3 text-small text-ink-muted transition-colors duration-500 group-hover:text-wine">
         {photo.caption}
