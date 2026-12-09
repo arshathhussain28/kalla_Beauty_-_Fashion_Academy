@@ -43,6 +43,15 @@ const NARROW = "[@media(min-aspect-ratio:1/1)_and_(max-aspect-ratio:3/2)]:w-[40%
 // width — the optimiser then serves enough pixels instead of a stretched small file.
 const FRAME_SIZES = "(min-width: 1536px) 960px, 800px";
 
+// The "whole" variant spans the viewport where it is visible, but both variants are always in the
+// DOM — CSS, not JavaScript, decides which one shows (no media query on the client, no shift on
+// hydration). So on a landscape screen this element is display:none, and a plain "100vw" would ask
+// the browser for a width this picture never occupies there. The landscape entry instead names the
+// same candidate the two halves above already fetch (ImageSlot doubles it to 1920), so the hidden
+// copy resolves to a URL that is already in cache and costs nothing: measured, one request per
+// viewport at every width. Upright, it really is the full width.
+const WHOLE_SIZES = "(orientation: landscape) 960px, 100vw";
+
 export function ClosingBackdrop({
   variant = "frame",
   className,
@@ -61,7 +70,7 @@ export function ClosingBackdrop({
         <div className={cn("w-full", WHOLE_FADE_EDGES)}>
           <ImageSlot
             slot="journey-closing"
-            sizes="100vw"
+            sizes={WHOLE_SIZES}
             // aspect-video is the photograph's own shape, so nothing is cropped; the height follows
             // the width and the picture scales with the screen
             className={cn("aspect-video w-full", WHOLE_FADE_SIDES)}

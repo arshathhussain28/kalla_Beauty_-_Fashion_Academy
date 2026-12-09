@@ -1,9 +1,20 @@
 /**
  * Photography registry — the single place to wire a real photograph into the site.
  *
- * No real KALA photography exists yet, and the brand system is explicit that stock
- * imagery must not stand in for it. Every slot therefore ships with `src: null`,
+ * Almost no real KALA photography exists yet, and the brand system is explicit that stock
+ * imagery must not stand in for it. Nearly every slot therefore ships with `src: null`,
  * which renders a clearly labelled placeholder (see components/ui/ImageSlot.tsx).
+ *
+ * ── Two slots are borrowed, not filled ───────────────────────────────────────────────
+ * `craft-makeup` and `craft-beauty` point at photographs from the academy's own gallery,
+ * through `galleryPhoto()` below: they show those two crafts actually being taught, so
+ * they are honest stand-ins. They are consent-gated and appear only in a local preview.
+ * The other three craft slots stay empty on purpose — see the note beside them.
+ *
+ * ── One slot is filled and live: `journey-closing` ───────────────────────────────────
+ * A supplied flat lay of the five crafts' tools. Objects only, nobody in it, so there is
+ * no permission to wait for: it sits in /public/images, is committed, and ships. It backs
+ * the whole KALA Journey stage (components/sections/KalaJourneyPinned.tsx).
  *
  * ── One exception: `hero-founder` ────────────────────────────────────────────────────
  * The site was built out with AI-generated concept images in every slot. They have all
@@ -21,6 +32,7 @@
  *
  * `label` doubles as the shot brief for the photographer: what this slot needs.
  */
+import { GALLERY_VISIBLE } from "@/data/gallery";
 import type { CourseCategory } from "@/data/courses";
 
 export type ImageSlotKey =
@@ -76,6 +88,29 @@ export interface ImageSlotDef {
   focus?: string;
 }
 
+/**
+ * A photograph borrowed from the academy's own gallery (/public/gallery) because it genuinely
+ * shows this craft being taught — not one shot for this slot.
+ *
+ * Those files are git-ignored and the people in them have not given publication permission, so
+ * they behave exactly as the gallery page does: present in a local preview, absent from every
+ * production build. Returning null in production is not a nicety — the files are not in the
+ * repository, so a deployed build has nothing to serve, and every consumer of a craft slot
+ * already falls back to a <TypePlate> when `src` is null.
+ *
+ * The gate is NODE_ENV only, with no filesystem check, because this module is imported by
+ * client components and so cannot touch `fs` (lib/gallery-files.ts does that for the gallery,
+ * which is server-rendered throughout). A clone without the photographs shows two broken frames
+ * in `npm run dev`; `npm run check:photos` reports what is missing.
+ *
+ * Each slot's `label` — the shot brief — is deliberately left in place. A documentary frame of
+ * a class is not the close-up craft photography the brand system asks for here, so these slots
+ * are borrowed from, not filled.
+ */
+function galleryPhoto(src: string): string | null {
+  return GALLERY_VISIBLE ? src : null;
+}
+
 export const imageSlots: Record<ImageSlotKey, ImageSlotDef> = {
   "hero-founder": {
     src: "/images/hero-founder.jpg",
@@ -107,20 +142,62 @@ export const imageSlots: Record<ImageSlotKey, ImageSlotDef> = {
     label: "Journey · Career — a finished look, garment or drape, presented with pride",
   },
   "journey-closing": {
-    src: null,
+    // Supplied by the academy, and the one image here with no people in it: a styled flat lay of
+    // the five crafts' tools — brushes and a palette, a comb and towels, mehendi cones and henna,
+    // silk and a border, thread, tape and shears — with the middle left plain for the words.
+    //
+    // No people means no publication permission to wait for, so unlike the two craft frames this
+    // one lives in /public/images, is committed, and goes live. It is arranged studio artwork
+    // rather than a photograph of the academy's own kit; it stands for the crafts, and claims
+    // nothing about the rooms or the equipment, which is why it is safe where they were not.
+    src: "/images/journey-closing.jpg",
+    // Decorative. It carries nothing the words do not, and the backdrop is hidden from assistive
+    // technology — an empty alt is the right value here, not a missing one.
     alt: "",
     label: "Journey · Closing — flat lay of the five crafts' tools, objects at the edges, calm centre",
   },
   "craft-makeup": {
-    src: null,
-    alt: "Makeup training in progress at KALA",
+    // A RETOUCHED frame, supplied by the academy — not a documentary photograph.
+    //
+    // It derives from the same moment as /gallery/training-04.jpg (the trainer, the student,
+    // her pose, the sponge at the cheek and both faces are the original's), but the room behind
+    // them has been regenerated: the mirror, the lighting, the brush sets, the window and the
+    // chair are not the room the class was held in. Keep that distinction. This file belongs in
+    // a course card, which sells the craft; the untouched training-04.jpg stays in the gallery
+    // and the First Batch story, which record what actually happened, and must not be swapped
+    // for this one.
+    //
+    // Still consent-gated: the two people are as identifiable as they were before, and the
+    // permission that is pending is theirs, not the room's.
+    src: galleryPhoto("/gallery/craft-makeup.jpg"),
+    alt: "A trainer applying base makeup to a seated student at a mirror station",
     label: "Makeup — trainer or student at work, close and natural",
+    // Cropped to 0.624, so a 4:5 arch still drops a fifth of the height and the wide desktop
+    // slide nearly half. The heads sit high in the frame; anchoring above centre keeps the
+    // trainer's crown in on the card and both faces centred on the slide.
+    focus: "50% 20%",
   },
   "craft-beauty": {
-    src: null,
-    alt: "Beauty training in progress at KALA",
+    // A RETOUCHED frame, supplied by the academy — not a documentary photograph, exactly as
+    // craft-makeup above. Same threading moment as /gallery/training-06.jpg (the trainer, the
+    // thread, the client lying back and the student assisting are the original's), with the
+    // room behind them regenerated: the window, the lit mirror, the plants and the salon chairs
+    // are not the room the class was held in. The untouched training-06.jpg stays in the
+    // gallery and the First Batch story and must not be swapped for this one.
+    src: galleryPhoto("/gallery/craft-beauty.jpg"),
+    alt: "A trainer demonstrating a threading technique while a student assists",
     label: "Beauty — facial, threading or hair care in progress",
+    // Cropped to 0.910 — wider than the 4:5 arch, so the card keeps the full height and trims
+    // the sides instead. The wide desktop slide still takes a band: anchoring at 25% keeps both
+    // standing heads in and the thread near the middle of it.
+    focus: "50% 25%",
   },
+  // The three crafts below have no photograph. Nothing in the gallery shows mehendi being
+  // applied, a saree being pleated or draped, or anything being cut or stitched; what exists
+  // for those courses is certificate presentations and group portraits, which show the
+  // occasion rather than the craft. Reading a course off what someone is wearing in a group
+  // photograph is exactly the inference this project does not make, so these three keep their
+  // curriculum plates until the craft is photographed.
   "craft-mehendi": {
     src: null,
     alt: "Mehendi training in progress at KALA",

@@ -84,6 +84,45 @@ focus: "70% 30%",   // 70% across, 30% down
 **Sizes:** roughly 1600px on the long edge, JPEG, under ~300KB. The site generates smaller
 versions automatically.
 
+### Two course cards borrow a gallery photograph
+
+"Find Your Craft" on the homepage, the course list and each course page all draw on the same
+five `craft-*` slots. Two of them now point at the academy's own gallery photographs, because
+those photographs genuinely show the craft being taught:
+
+| Slot | File | What it shows | Retouched from |
+| --- | --- | --- | --- |
+| `craft-makeup` | `/gallery/craft-makeup.jpg` | Base makeup being applied at a mirror station | `training-04.jpg` |
+| `craft-beauty` | `/gallery/craft-beauty.jpg` | A threading technique being demonstrated | `training-06.jpg` |
+
+They go through `galleryPhoto()` in `data/images.ts`, which returns `null` in any production
+build. So they appear in a local preview and **not on the live site** — the same promise the
+gallery itself keeps, for the same reason: the people in them have not given publication
+permission, and the files are not in git.
+
+**`craft-mehendi`, `craft-saree` and `craft-fashion` stay empty on purpose.** Nothing in the
+gallery shows mehendi being applied, a saree being pleated or draped, or anything being cut or
+stitched. What exists for those three courses is certificate presentations and group portraits,
+which show the occasion rather than the craft — and reading a course off what somebody is
+wearing in a group photograph is exactly the guess this site does not make. Those three keep
+their curriculum plates until the craft is photographed.
+
+**Both are retouched frames, and the distinction matters.** The academy supplied them. In each
+one the people, their poses and the work they are doing are the original's — they come from the
+same two moments as `training-04.jpg` and `training-06.jpg` — but the rooms behind them have
+been regenerated. The lit mirrors, the window, the plants, the brush sets and the salon chairs
+are not the rooms these classes were held in.
+
+So they are used where a course card sells the craft, and **only** there. The untouched
+`training-04.jpg` and `training-06.jpg` stay in the gallery and in the First Batch story, which
+are a record of what actually happened. Do not swap one for the other. If the academy would
+rather not show rooms it does not have, point the two slots back at the originals — two lines in
+`data/images.ts`, and the only cost is sharpness on the large desktop slide (`training-04.jpg`
+is 720px wide, which is all it has).
+
+Being retouched changes nothing about consent: the people are exactly as identifiable as they
+were, so both files sit in the gated `/public/gallery/` with the rest.
+
 ---
 
 ## The academy gallery — `data/gallery.ts`
@@ -134,6 +173,10 @@ Two separate things enforce that, and both have to be undone deliberately:
    the promise being kept. Replace those assertions with the opposite — do not delete the
    file, or nothing checks the gallery at all.
 5. Commit the photographs and push.
+
+Note that step 3 also turns on the two borrowed course-card photographs described under
+**Photographs** above — `craft-makeup` and `craft-beauty` go live at the same moment. If that
+is not wanted, set those two slots back to `src: null` in `data/images.ts` before publishing.
 
 ### The same photographs on the homepage
 

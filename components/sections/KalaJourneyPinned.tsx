@@ -215,16 +215,60 @@ function ConnectorLine({ progress }: { progress: MotionValue<number> }) {
   );
 }
 
+/**
+ * The backdrop for the whole pinned journey — the flat lay of the five crafts' tools, behind
+ * every state rather than arriving only at the close.
+ *
+ * The picture is built for this: its objects sit in the outer thirds and its middle is plain,
+ * which is where the words are. ClosingBackdrop draws it two ways so both clusters survive any
+ * screen — two edge-anchored halves on a wide or landscape screen, the whole 16:9 frame centred
+ * on an upright one — and the veil below keeps the words off the clusters' faded inner edges.
+ *
+ * It is lazily fetched like any other image here, so nothing downloads until the journey is
+ * close. The photograph is decoration: with the slot empty, ClosingBackdrop renders nothing and
+ * the veil is cream on cream, so the stage falls back to exactly the plain surface it had.
+ */
+function JourneyBackdrop({ progress }: { progress: MotionValue<number> }) {
+  // A long settle across the run, 1.06 → 1.00. Enough that the picture is never quite still
+  // while the words change over it; far too slow to become the thing you watch.
+  const scale = useScrub(progress, [[0, 1.06], [1, 1]]);
+
+  if (!hasPhotos("journey-closing")) return null;
+
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+      {/* upright screens: the stage is painted the photograph's own background colour (#f5e6df,
+          an image colour rather than a brand token) so the centred frame reads as one surface */}
+      <m.div data-reveal style={{ scale }} className="absolute inset-0 portrait:bg-[#f5e6df]">
+        <ClosingBackdrop className="portrait:hidden" />
+        <ClosingBackdrop
+          variant="whole"
+          className="absolute inset-0 hidden items-center portrait:flex"
+        />
+      </m.div>
+
+      {/* The veil sits outside the settle so it stays locked to the words rather than drifting
+          with the picture. Two tints, because the surface behind the middle differs: on a wide
+          screen the halves leave the section's own cream there, so a cream veil is invisible
+          except where it lifts a cluster's faded tail; on an upright screen the middle is the
+          photograph's background, so the veil matches that instead. */}
+      <div className="absolute inset-0 portrait:hidden bg-[radial-gradient(ellipse_52%_66%_at_center,rgba(251,241,239,0.92),rgba(251,241,239,0.55)_58%,rgba(251,241,239,0)_100%)]" />
+      {/* Upright screens need the wider, stronger of the two. Shown whole on a 768 px screen the
+          photograph is only ~430 px tall and its plain middle barely 215 px across, far narrower
+          than a headline and a line of copy; the veil has to carry the words over the clusters
+          rather than merely soften their inner edges, as it does on a wide screen. */}
+      <div className="absolute inset-0 hidden portrait:block bg-[radial-gradient(ellipse_64%_28%_at_center,rgba(245,230,223,0.95),rgba(245,230,223,0.72)_62%,rgba(245,230,223,0)_100%)]" />
+    </div>
+  );
+}
+
 /** Closing state: the three words connect, then "Craft Your Confidence." and the CTAs. */
 function ClosingLayer({
   progress,
   active,
-  showBackdrop,
 }: {
   progress: MotionValue<number>;
   active: boolean;
-  /** Mount the backdrop photograph only once the visitor is part-way through the journey. */
-  showBackdrop: boolean;
 }) {
   const layer = useScrub(progress, [[0.8, 0], [0.84, 1]]);
   const words = useScrub(progress, [[0.8, 0], [0.85, 1], [0.9, 1], [0.94, 0.45]]);
@@ -235,48 +279,19 @@ function ClosingLayer({
     [0.93, "inset(0% 0% -10% 0%)"],
   ]);
   const actions = useScrub(progress, [[0.93, 0], [0.97, 1]]);
-  // The backdrop starts a touch zoomed in and settles as the headline lands.
-  const backdropScale = useScrub(progress, [[0.8, 1.06], [0.97, 1]]);
 
   return (
-    // `isolate` gives the layer its own stacking context so the backdrop (z -10) sits behind
-    // the text without slipping behind the stage itself.
+    // The backdrop belongs to the stage now (JourneyBackdrop), not to this state: it is already
+    // behind the words when the closing arrives, so the close is a change of words over a
+    // picture the visitor has been reading against all along.
     <m.div
       data-reveal
       style={{ opacity: layer }}
       className={cn(
-        "absolute inset-0 isolate flex flex-col items-center justify-center px-8 text-center",
+        "absolute inset-0 flex flex-col items-center justify-center px-8 text-center",
         active ? "pointer-events-auto" : "pointer-events-none"
       )}
     >
-      {/* Mounted only from the journey's midpoint: the stage sits just below the hero, so a lazy
-          image here would otherwise download at page load for a picture that appears at the very
-          end of the scroll. Starting at ~45 % leaves the rest of the scroll to fetch it. */}
-      {showBackdrop && (
-        // upright screens (`portrait:`): the whole stage is painted with the photograph's own
-        // background colour (#f5e6df — an image colour, not a brand token), so the picture covers it
-        // fully instead of floating as a band; it fades in with the rest of this layer
-        <m.div
-          data-reveal
-          style={{ scale: backdropScale }}
-          className="absolute inset-0 -z-10 portrait:bg-[#f5e6df]"
-        >
-          {/* wide and landscape screens: two edge-anchored halves; an upright screen (an iPad held
-              vertically, a rotated monitor): the whole picture, centred behind the words */}
-          <ClosingBackdrop className="portrait:hidden" />
-          <ClosingBackdrop
-            variant="whole"
-            className="absolute inset-0 hidden items-center portrait:flex"
-          />
-          {/* upright screens only: a soft veil under the words, as on the phone layout, because the
-              headline there wraps to two lines in a column narrower than the picture's middle */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 hidden portrait:block bg-[radial-gradient(ellipse_44%_26%_at_center,rgba(245,230,223,0.9),rgba(245,230,223,0)_100%)]"
-          />
-        </m.div>
-      )}
-
       {/* wine, not rose-deep: this line now sits over a photographic backdrop, and wine holds
           8.8 : 1 on cream where rose-deep manages 3.4 : 1 */}
       <m.ul
@@ -323,12 +338,10 @@ function ClosingLayer({
 export function KalaJourneyPinned() {
   const ref = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
-  const [backdropReady, setBackdropReady] = useState(false);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
 
   useMotionValueEvent(scrollYProgress, "change", (value) => {
     setActive(Math.min(STATE_COUNT - 1, Math.max(0, Math.floor(value * STATE_COUNT))));
-    if (value > 0.45) setBackdropReady(true);
   });
 
   const gridOpacity = useScrub(scrollYProgress, [[0.76, 1], [0.83, 0]]);
@@ -349,8 +362,20 @@ export function KalaJourneyPinned() {
       className="journey-pinned relative hidden h-[190svh] md:block lg:h-[230svh]"
     >
       <div className="sticky top-[72px] h-[calc(100svh-72px)] overflow-clip">
+        {/* First child, so it paints behind both the text grid and the closing state. */}
+        <JourneyBackdrop progress={scrollYProgress} />
+
         <m.div data-reveal style={{ opacity: gridOpacity }} className="absolute inset-0">
-          <div className="mx-auto flex h-full max-w-[1200px] flex-col gap-8 px-8 pb-16 pt-6 lg:justify-center lg:px-12 lg:py-0">
+          <div
+            className={cn(
+              "mx-auto flex h-full max-w-[1200px] flex-col gap-8 px-8 pb-16 pt-6 lg:px-12 lg:py-0",
+              // Centred at every width the stage runs at, not only from 1024px. The words now sit
+              // inside a picture that is itself centred in the stage, and top-aligning them on a
+              // tablet left them stranded above it. With a photograph column the stack is taller
+              // than the stage below 1024px, so that layout keeps its original top alignment.
+              JOURNEY_PHOTOS ? "lg:justify-center" : "justify-center"
+            )}
+          >
             <div
               className={cn(
                 "grid",
@@ -416,11 +441,7 @@ export function KalaJourneyPinned() {
         </m.div>
 
         <div onFocusCapture={() => active < STATE_COUNT - 1 && revealClosing()}>
-          <ClosingLayer
-            progress={scrollYProgress}
-            active={active === STATE_COUNT - 1}
-            showBackdrop={backdropReady}
-          />
+          <ClosingLayer progress={scrollYProgress} active={active === STATE_COUNT - 1} />
         </div>
       </div>
     </div>
