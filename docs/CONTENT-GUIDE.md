@@ -84,7 +84,7 @@ focus: "70% 30%",   // 70% across, 30% down
 **Sizes:** roughly 1600px on the long edge, JPEG, under ~300KB. The site generates smaller
 versions automatically.
 
-### Two course cards borrow a gallery photograph
+### Three course cards borrow a gallery photograph
 
 "Find Your Craft" on the homepage, the course list and each course page all draw on the same
 five `craft-*` slots. Two of them now point at the academy's own gallery photographs, because
@@ -94,18 +94,54 @@ those photographs genuinely show the craft being taught:
 | --- | --- | --- | --- |
 | `craft-makeup` | `/gallery/craft-makeup.jpg` | Base makeup being applied at a mirror station | `training-04.jpg` |
 | `craft-beauty` | `/gallery/craft-beauty.jpg` | A threading technique being demonstrated | `training-06.jpg` |
+| `craft-mehendi` | `/gallery/craft-mehendi.jpg` | A cone being worked on a half-finished design | — (untouched) |
 
 They go through `galleryPhoto()` in `data/images.ts`, which returns `null` in any production
 build. So they appear in a local preview and **not on the live site** — the same promise the
 gallery itself keeps, for the same reason: the people in them have not given publication
 permission, and the files are not in git.
 
-**`craft-mehendi`, `craft-saree` and `craft-fashion` stay empty on purpose.** Nothing in the
-gallery shows mehendi being applied, a saree being pleated or draped, or anything being cut or
-stitched. What exists for those three courses is certificate presentations and group portraits,
-which show the occasion rather than the craft — and reading a course off what somebody is
-wearing in a group photograph is exactly the guess this site does not make. Those three keep
-their curriculum plates until the craft is photographed.
+`craft-mehendi` is different from the other two: it is an **untouched** documentary frame, so
+it carries none of the caveats below. Nothing in it has been regenerated.
+
+**`craft-saree` and `craft-fashion` stay empty on purpose.** Nothing in the gallery shows a
+saree being pleated or draped, or anything being cut or stitched. What exists for those two
+courses is certificate presentations and group portraits, which show the occasion rather than
+the craft — and reading a course off what somebody is wearing in a group photograph is exactly
+the guess this site does not make. Those two keep their curriculum plates until the craft is
+photographed.
+
+### The December intake — mehendi, practicals and a bridal result
+
+Twelve more photographs, in three new collections. None is tagged to the first batch: the
+academy has not said which cohort they are, and a room or a face is not evidence of one.
+
+| Collection | Frames | What it shows |
+| --- | --- | --- |
+| Mehendi Training | 6 | Practice strokes on paper, the cone on skin, one finished full-hand bridal design |
+| Makeup & Hair Practicals | 5 | Makeup at the mirror station, lip and eye work, hair curling |
+| Bridal Makeover Results | 1 | The academy's own before-and-after panel |
+
+**This is what brought `/the-work` to life.** That page composes each craft chapter around
+exactly three photographs and shows nothing until all three exist. Mehendi and makeup now have
+their three, so two chapters render, the craft filter appears, and the page leaves the
+"being prepared" state — in the local preview. In production it is still the placeholder,
+because these photographs are consent-gated like everything else.
+
+The mehendi chapter also changed layout, from `wide-top` to `staircase`. Every mehendi
+photograph is vertical — a hand, a forearm, a practice sheet — and a 16:9 lead frame would have
+cropped a band out of the middle of each. Saree took the wide lead instead, so the five chapters
+still compose differently from one another.
+
+Two frames in this intake need a decision before anything is published:
+
+- **The before-and-after** (`bridal-transformation-01.jpg`) shows one identifiable person
+  bare-faced. That is a more personal thing to publish than a classroom photograph, and it
+  needs *her own* permission, not only the academy's.
+- **One supplied frame was left out entirely.** It was a near-duplicate of the finished bridal
+  mehendi, with a student's first name burned into the picture as a caption. The rule here is
+  that no student's name is published; a name baked into the pixels cannot be undone later, so
+  the frame was dropped and the cleaner angle of the same design kept instead.
 
 **Both are retouched frames, and the distinction matters.** The academy supplied them. In each
 one the people, their poses and the work they are doing are the original's — they come from the

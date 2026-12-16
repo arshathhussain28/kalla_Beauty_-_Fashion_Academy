@@ -209,6 +209,114 @@ export const GALLERY_CATEGORIES: GalleryCategoryData[] = [
     ],
   },
   {
+    // Supplied later than the first-batch set and NOT tagged to it: the academy has not said
+    // which cohort these are, and a room or a face is not evidence of a batch. They are the
+    // first photographs of mehendi being taught, which is why three craft slots that had
+    // nothing now have something — see data/images.ts.
+    slug: "mehendi-training",
+    label: "Mehendi Training",
+    line: "Strokes practised on paper first, then the cone on skin.",
+    photos: [
+      {
+        src: "/gallery/mehendi-practice-01.jpg",
+        alt: "A student practising mehendi motifs on paper, drawing rows of dots, petals and bands from a cone.",
+        caption: "Practising the strokes",
+        width: 855,
+        height: 1600,
+        category: "training",
+      },
+      {
+        src: "/gallery/mehendi-practice-02.jpg",
+        alt: "A student filling a practice sheet with rows of mehendi dots, teardrops and banded patterns.",
+        caption: "Dots, teardrops, bands",
+        width: 899,
+        height: 1599,
+        category: "training",
+      },
+      {
+        src: "/gallery/mehendi-practice-03.jpg",
+        alt: "A student working through a page of mehendi practice rows, pencil in hand beside the finished henna strokes.",
+        caption: "Building the pattern library",
+        width: 892,
+        height: 1600,
+        category: "training",
+      },
+      {
+        src: "/gallery/mehendi-application-01.jpg",
+        alt: "A student applying henna from a cone to a partly finished design on another student's forearm.",
+        caption: "Cone work, on skin",
+        width: 892,
+        height: 1600,
+        category: "training",
+      },
+      {
+        src: "/gallery/mehendi-application-02.jpg",
+        alt: "Two students at work on a mehendi band, the design they are following held up on a phone beside them.",
+        caption: "Working from a design",
+        width: 953,
+        height: 1599,
+        category: "training",
+      },
+      {
+        src: "/gallery/mehendi-finished-01.jpg",
+        alt: "A completed full-hand bridal mehendi design, elephants and mandala work running from the fingertips to the forearm.",
+        caption: "A full-hand bridal design",
+        width: 722,
+        height: 1284,
+        category: "training",
+      },
+    ],
+  },
+  {
+    // Also untagged, for the same reason. Hair and makeup practicals in a different room from
+    // the first-batch set — note the panelled wall, which that set does not have.
+    slug: "makeup-practicals",
+    label: "Makeup & Hair Practicals",
+    line: "Working on each other, at the mirror and the station.",
+    photos: [
+      {
+        src: "/gallery/practical-makeup-01.jpg",
+        alt: "A trainer working on a seated student's face at the mirror station while another student works behind them.",
+        caption: "At the mirror station",
+        width: 1033,
+        height: 1600,
+        category: "training",
+      },
+      {
+        src: "/gallery/practical-makeup-02.jpg",
+        alt: "Lip colour being applied with a brush at a makeup station, an open palette and brushes beside them.",
+        caption: "Lip colour",
+        width: 1080,
+        height: 1584,
+        category: "training",
+      },
+      {
+        src: "/gallery/practical-makeup-03.jpg",
+        alt: "Eye makeup being applied at close quarters while a second pair of students work behind.",
+        caption: "Eye work, close up",
+        width: 1023,
+        height: 1600,
+        category: "training",
+      },
+      {
+        src: "/gallery/practical-makeup-04.jpg",
+        alt: "Students working on each other's eye makeup in the training room, several pairs at once.",
+        caption: "The room, mid-practical",
+        width: 1080,
+        height: 940,
+        category: "training",
+      },
+      {
+        src: "/gallery/practical-hair-01.jpg",
+        alt: "A trainer curling a seated client's sectioned hair with a styling tong during a hair practical.",
+        caption: "Curling and setting",
+        width: 1080,
+        height: 1484,
+        category: "training",
+      },
+    ],
+  },
+  {
     slug: "bridal-showcase",
     label: "Bridal Showcase",
     line: "The batch together, in full bridal makeup and draped silk, beneath the academy's banner.",
@@ -343,6 +451,25 @@ export const GALLERY_CATEGORIES: GalleryCategoryData[] = [
         caption: "Certificate of Learning",
         width: 771,
         height: 1294,
+        category: "achievements",
+      },
+    ],
+  },
+  {
+    slug: "bridal-results",
+    label: "Bridal Makeover Results",
+    line: "A finished bridal look, as the academy presents it.",
+    photos: [
+      {
+        // NOTE: a before-and-after. The academy composed this panel itself, but the left
+        // frame shows one identifiable person bare-faced, which is a different and more
+        // personal thing to publish than a classroom photograph. Her OWN permission is
+        // needed for this one, not only the academy's — see the consent note at the top.
+        src: "/gallery/bridal-transformation-01.jpg",
+        alt: "A three-panel bridal makeover: the same person before, then in finished bridal makeup with jewellery and a draped saree.",
+        caption: "Before and after",
+        width: 1599,
+        height: 1599,
         category: "achievements",
       },
     ],

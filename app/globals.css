@@ -178,11 +178,15 @@ body {
   to { transform: scaleY(0); }
 }
 
-/* Craft discovery: pinned horizontal scroll on desktop, swipe carousel otherwise. */
-.craft-carousel {
+/* Craft discovery: pinned horizontal scroll on desktop, swipe carousel otherwise.
+   `.rail` is the same idea anywhere a strip scrolls sideways under its own fade edges
+   (the gallery's category filter) — the bar is the affordance, not a scrollbar. */
+.craft-carousel,
+.rail {
   scrollbar-width: none;
 }
-.craft-carousel::-webkit-scrollbar {
+.craft-carousel::-webkit-scrollbar,
+.rail::-webkit-scrollbar {
   display: none;
 }
 

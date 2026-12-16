@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GalleryCategoryData, GalleryPhoto } from "@/data/gallery";
 import { ClipReveal } from "@/components/editorial/ClipReveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -21,6 +21,25 @@ export function GalleryBrowser({ categories }: { categories: GalleryCategoryData
   const [filter, setFilter] = useState<string>("all");
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const topRef = useRef<HTMLDivElement>(null);
+  const railRef = useRef<HTMLDivElement>(null);
+  // Both true until measured, which is the "it all fits" state — so a row that does fit never
+  // flashes a fade on first paint.
+  const [railEdges, setRailEdges] = useState({ start: true, end: true });
+
+  const measureRail = useCallback(() => {
+    const el = railRef.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    setRailEdges({ start: el.scrollLeft <= 1, end: el.scrollLeft >= max - 1 });
+  }, []);
+
+  // Measured after layout, and again whenever the window changes width: how much of the row
+  // is off-screen is a question only the browser can answer.
+  useEffect(() => {
+    measureRail();
+    window.addEventListener("resize", measureRail);
+    return () => window.removeEventListener("resize", measureRail);
+  }, [measureRail]);
 
   const visible = useMemo(
     () => categories.filter((category) => filter === "all" || category.slug === filter),
@@ -69,7 +88,16 @@ export function GalleryBrowser({ categories }: { categories: GalleryCategoryData
     <div ref={topRef}>
       {categories.length > 1 && (
         <div className="sticky top-[72px] z-30 border-y border-border bg-cream/90 backdrop-blur-md">
-          <div className="mx-auto flex max-w-[1200px] items-center gap-6 overflow-x-auto px-6 lg:px-12">
+          {/* The academy keeps adding collections, and past about eight the row is wider than
+              the screen. It has always scrolled; what it lacked was any sign that it does. A
+              fade on whichever side still has labels behind it says so without a scrollbar,
+              and both fades disappear when the whole row fits. */}
+          <div className="relative mx-auto max-w-[1200px]">
+            <div
+              ref={railRef}
+              onScroll={measureRail}
+              className="rail flex items-center gap-6 overflow-x-auto px-6 lg:px-12"
+            >
             <p className="hidden shrink-0 text-descriptor uppercase tracking-[0.3em] text-rose-deep sm:block">
               Browse
             </p>
@@ -99,6 +127,21 @@ export function GalleryBrowser({ categories }: { categories: GalleryCategoryData
                 );
               })}
             </div>
+            </div>
+            <div
+              aria-hidden="true"
+              className={cn(
+                "pointer-events-none absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-cream to-transparent transition-opacity duration-300",
+                railEdges.start ? "opacity-0" : "opacity-100"
+              )}
+            />
+            <div
+              aria-hidden="true"
+              className={cn(
+                "pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-cream to-transparent transition-opacity duration-300",
+                railEdges.end ? "opacity-0" : "opacity-100"
+              )}
+            />
           </div>
         </div>
       )}

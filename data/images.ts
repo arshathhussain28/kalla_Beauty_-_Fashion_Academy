@@ -192,17 +192,25 @@ export const imageSlots: Record<ImageSlotKey, ImageSlotDef> = {
     // standing heads in and the thread near the middle of it.
     focus: "50% 25%",
   },
-  // The three crafts below have no photograph. Nothing in the gallery shows mehendi being
-  // applied, a saree being pleated or draped, or anything being cut or stitched; what exists
-  // for those courses is certificate presentations and group portraits, which show the
-  // occasion rather than the craft. Reading a course off what someone is wearing in a group
-  // photograph is exactly the inference this project does not make, so these three keep their
-  // curriculum plates until the craft is photographed.
   "craft-mehendi": {
-    src: null,
-    alt: "Mehendi training in progress at KALA",
+    // A documentary frame, untouched — a mehendi class in progress, the cone in one hand and
+    // a half-finished band of henna on the forearm being worked on. Nothing is staged and
+    // nothing behind it has been altered, which is why this one needs no caveat of the kind
+    // the two frames above carry.
+    src: galleryPhoto("/gallery/craft-mehendi.jpg"),
+    alt: "A student applying henna from a cone to a partly finished design on another student's forearm",
     label: "Mehendi — hands, cone work, an intricate bridal design",
+    // Cropped to 0.72. The arch keeps nearly the whole height; the wide desktop slide takes a
+    // band out of the middle, and anchoring high puts that band on the cone and the henna
+    // rather than on the floor.
+    focus: "50% 30%",
   },
+  // The two crafts below still have no photograph. Nothing shows a saree being pleated or
+  // draped, or anything being cut or stitched; what exists for those courses is certificate
+  // presentations and group portraits, which show the occasion rather than the craft. Reading
+  // a course off what someone is wearing in a group photograph is exactly the inference this
+  // project does not make, so these two keep their curriculum plates until the craft is
+  // photographed.
   "craft-saree": {
     src: null,
     alt: "Saree draping and pre-pleating training in progress at KALA",
@@ -363,19 +371,26 @@ export const imageSlots: Record<ImageSlotKey, ImageSlotDef> = {
   },
   // Three per craft — lead, detail, process. Subjects stay inside what each course
   // actually teaches (see data/courses.ts).
+  // Three frames the academy supplied, all consent-gated like the gallery. The captions in
+  // data/work.ts name what is actually in each one — the briefs below describe what would
+  // replace them in a commissioned shoot, and are left in place for that reason.
   "work-makeup-1": {
-    src: null,
-    alt: "A finished bridal makeup look",
+    src: galleryPhoto("/gallery/work-makeup-1.jpg"),
+    alt: "A trainer working on a seated student's face at the mirror station while another student works behind them",
     label: "The Work · makeup — a finished bridal makeup look, face and shoulders (4:5)",
+    focus: "50% 35%",
   },
   "work-makeup-2": {
-    src: null,
-    alt: "Eye and lash detail on a finished makeup look",
+    // Cut from the middle panel of the academy's own before/after — the finished look only.
+    // The "before" half of that composition is never used here: this page is about the work,
+    // and a bare-faced frame of a named person needs her own permission, not the academy's.
+    src: galleryPhoto("/gallery/work-makeup-2.jpg"),
+    alt: "A finished bridal makeup look with jewellery, photographed against a flower arch",
     label: "The Work · makeup — eye and lash detail on a finished look (1:1)",
   },
   "work-makeup-3": {
-    src: null,
-    alt: "Makeup in progress",
+    src: galleryPhoto("/gallery/work-makeup-3.jpg"),
+    alt: "Lip colour being applied with a brush at a makeup station, the palette open beside them",
     label: "The Work · makeup — makeup in progress, brush in frame (3:2)",
   },
   "work-beauty-1": {
@@ -393,19 +408,22 @@ export const imageSlots: Record<ImageSlotKey, ImageSlotDef> = {
     alt: "Hair spa or colour work in progress",
     label: "The Work · beauty — hair spa or colour work in progress (3:2)",
   },
+  // The best student work in the whole set, and the only craft with a start-to-finish arc:
+  // practice strokes, the cone in hand, and a completed full-hand bridal design. All three
+  // are untouched documentary frames.
   "work-mehendi-1": {
-    src: null,
-    alt: "A finished bridal mehendi hand",
-    label: "The Work · mehendi — a finished bridal mehendi hand, full design (landscape 16:9)",
+    src: galleryPhoto("/gallery/work-mehendi-1.jpg"),
+    alt: "A completed full-hand bridal mehendi design — elephants, mandala and floral bands from fingertips to forearm",
+    label: "The Work · mehendi — a finished bridal mehendi hand, full design (3:4)",
   },
   "work-mehendi-2": {
-    src: null,
-    alt: "Close detail of floral and mandala mehendi linework",
+    src: galleryPhoto("/gallery/work-mehendi-2.jpg"),
+    alt: "A henna cone held against a partly finished band of mehendi on a forearm",
     label: "The Work · mehendi — close detail of floral or mandala linework (1:1)",
   },
   "work-mehendi-3": {
-    src: null,
-    alt: "Mehendi cone work in progress",
+    src: galleryPhoto("/gallery/work-mehendi-3.jpg"),
+    alt: "A student applying mehendi to another student's arm, working from a design held up on a phone",
     label: "The Work · mehendi — cone work in progress, steady hands (3:2)",
   },
   "work-saree-1": {

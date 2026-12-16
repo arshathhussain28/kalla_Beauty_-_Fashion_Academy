@@ -35,10 +35,12 @@ export const WORK_CHAPTERS: WorkChapterData[] = [
     courseSlug: "advanced-makeup-artist",
     line: "Skin preparation, HD and airbrush finishes, bridal and occasion looks.",
     layout: "lead-left",
+    // Captions name what is in each frame, not what the course brochure says: two of these
+    // three are the work being done, and only the square one is a finished result.
     frames: [
-      { slot: "work-makeup-1", caption: "Bridal makeup" },
-      { slot: "work-makeup-2", caption: "Eyes & lashes" },
-      { slot: "work-makeup-3", caption: "HD & airbrush" },
+      { slot: "work-makeup-1", caption: "Occasion makeup, in progress" },
+      { slot: "work-makeup-2", caption: "Bridal finish" },
+      { slot: "work-makeup-3", caption: "Lip colour" },
     ],
   },
   {
@@ -56,18 +58,22 @@ export const WORK_CHAPTERS: WorkChapterData[] = [
     category: "mehendi",
     courseSlug: "advanced-mehendi-artist",
     line: "From foundational strokes to full-hand bridal design.",
-    layout: "wide-top",
+    // Staircase, not the wide lead this chapter used to have: every mehendi photograph the
+    // academy supplied is vertical — a hand, a forearm, a practice sheet — and a 16:9 lead
+    // would have cropped a band out of the middle of each and thrown the rest away.
+    layout: "staircase",
     frames: [
       { slot: "work-mehendi-1", caption: "Full-hand bridal design" },
-      { slot: "work-mehendi-2", caption: "Floral & mandala detail" },
-      { slot: "work-mehendi-3", caption: "Cone handling" },
+      { slot: "work-mehendi-2", caption: "Cone and line work" },
+      { slot: "work-mehendi-3", caption: "Working from a design" },
     ],
   },
   {
     category: "saree",
     courseSlug: "advanced-saree-pleating-draping",
     line: "Pleating, draping and the finishing details of professional styling.",
-    layout: "staircase",
+    // Took the wide lead from mehendi above, so each chapter still composes differently.
+    layout: "wide-top",
     frames: [
       { slot: "work-saree-1", caption: "Bridal saree draping" },
       { slot: "work-saree-2", caption: "Pleating" },
