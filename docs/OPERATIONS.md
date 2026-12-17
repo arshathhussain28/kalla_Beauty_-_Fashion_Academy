@@ -33,6 +33,13 @@ actually accepted the lead. If delivery fails, they see the WhatsApp and phone f
 instead. There is a test for this (`tests/enquiry.spec.ts`) because the site shipped the
 opposite behaviour once.
 
+> **This is now decided and built.** Option A was chosen on 24 November and wired up on
+> 16–17 December: the destination is a Make scenario that writes every enquiry to a data store
+> before touching any third party. **See [AUTOMATION.md](AUTOMATION.md)** for what exists today,
+> the field mapping and the known limits, **[OPERATING-GUIDE.md](OPERATING-GUIDE.md)** for running
+> it day to day, and **[WHATSAPP-SETUP.md](WHATSAPP-SETUP.md)** for the notification work still
+> gated on Meta. The comparison below is kept because the reasoning still explains the choice.
+
 ### Choose a destination
 
 Two options. Both are free; pick on security vs. setup effort.
