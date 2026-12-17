@@ -51,8 +51,8 @@ again.
 | Durable storage | ✅ built | Make data store 230124 |
 | Idempotency | ✅ built & tested | same lead id three times ⇒ one record |
 | Consent record | ✅ built | `consentVersion` on every lead |
-| Google Sheets row | ⛔ blocked | needs the Google connection re-authorised |
-| Gmail alert | ⛔ blocked | both Gmail connections return `invalid_grant` |
+| Google Sheets row | ✅ built & tested | live enquiry ⇒ row in `KALA enquiries`, all 11 columns |
+| Gmail alert | ⛔ blocked | awaiting Google consent on connection 7036869 |
 | WhatsApp alert | ⛔ blocked | no Meta WhatsApp Business account exists yet |
 | Retry / recovery flow | ⬜ not built | cannot be built until there is something to retry |
 | Daily summary, follow-ups, routing | ⬜ not built | §9 of the brief; deliberately after the core |
@@ -71,7 +71,7 @@ cannot choose or forge one.
 | `id` | uuid | `id` *(record key)* | J · Lead ID | server-generated; the idempotency key |
 | `createdAt` | ISO 8601 | `createdAt` | A · Received at | also the consent timestamp |
 | `name` | 2–120 chars | `name` | B · Name | |
-| `phone` | `/^[+\d][\d\s-]{7,19}$/` | `phone` | C · Phone | accepts Indian and international formats |
+| `phone` | `/^[+\d][\d\s-]{7,19}$/` | `phone` | C · Phone | accepts Indian and international formats — **see the warning below** |
 | `interest` | enum ×5 | `interest` | D · Interest | makeup, beauty, mehendi, saree, fashion |
 | `goal` | enum ×4 | `goal` | E · Goal | career, business, personal-skill, upskilling |
 | `preferredContactTime` | enum ×4, optional | `preferredContactTime` | F · Preferred contact time | |
@@ -93,6 +93,19 @@ The last six are written as `pending` / `0` / empty on arrival and are there for
 **There is no email field.** The form asks for a name and a phone number and nothing else, which is
 why it converts. The academy's customers reach them on WhatsApp, not by email. Adding an email field
 is a change request, not an oversight — see `EXECUTION-PLAN-TO-DELIVERY.md`.
+
+> **The sheet must stay on RAW, or phone numbers are destroyed.**
+>
+> Google Sheets treats a leading `+` as the start of a formula. The first live test wrote
+> `+91 90000 09991` into column C and the cell came back `#ERROR!` — the single field the academy
+> actually needs, silently ruined, while Make reported the run a success. The fix is on module 7:
+> `insertUnformatted: true` and `valueInputOption: "RAW"`, which store the text literally instead
+> of evaluating it. A later edit that flips either back to `USER_ENTERED` will break every phone
+> number again and nothing will warn you. Verified afterwards with `+91 98765 43210`, which now
+> lands intact.
+>
+> This is also the reason the data store is written *before* the sheet: the store keeps the real
+> number whatever the sheet does to its copy.
 
 ## 4. Idempotency — how duplicates are stopped
 
