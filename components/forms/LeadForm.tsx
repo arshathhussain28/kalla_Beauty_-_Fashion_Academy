@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { SITE_PHONE_DISPLAY, SITE_PHONE_TEL } from "@/data/site";
 import { leadFormSchema } from "@/lib/validation";
 import { trackEvent } from "@/lib/analytics";
+import { CONTACT_CONSENT } from "@/lib/consent";
 import { generalEnquiryWhatsAppLink } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
@@ -257,8 +258,9 @@ export function LeadForm({ courseSlug, className }: LeadFormProps) {
       </Button>
 
       <p className="text-small text-ink-muted">
-        By sending this form you agree that KALA may contact you on this number about your
-        enquiry. See our{" "}
+        {/* Rendered from the same constant the API records against the lead, so the sentence a
+            visitor agreed to and the version stored with their record can never disagree. */}
+        {CONTACT_CONSENT.text} See our{" "}
         <Link href="/privacy" className="underline underline-offset-4 hover:text-wine">
           Privacy Policy
         </Link>

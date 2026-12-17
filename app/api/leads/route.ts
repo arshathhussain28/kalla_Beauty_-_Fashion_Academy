@@ -1,4 +1,6 @@
 import { createHmac } from "node:crypto";
+
+import { CONTACT_CONSENT } from "@/lib/consent";
 import { NextRequest, NextResponse } from "next/server";
 import { after } from "next/server";
 import { getSiteUrl } from "@/lib/seo";
@@ -87,6 +89,10 @@ type Lead = {
   courseSlug?: string;
   createdAt: string;
   status: "new";
+  // Which wording the visitor agreed to. The sentence itself lives in lib/consent.ts, versioned
+  // by git; `createdAt` is the moment they agreed, because agreeing IS sending the form. Storing
+  // a separate consent timestamp would only ever be able to disagree with this one.
+  consentVersion: string;
 };
 
 type Delivery = "delivered" | "not_configured" | "failed";
@@ -241,6 +247,7 @@ export async function POST(request: NextRequest) {
     courseSlug: parsed.data.courseSlug,
     createdAt: new Date().toISOString(),
     status: "new",
+    consentVersion: CONTACT_CONSENT.version,
   };
 
   const delivery = await deliverLead(lead);
