@@ -54,7 +54,8 @@ again.
 | Google Sheets row | ✅ built & tested | live enquiry ⇒ row in `KALA enquiries`, all 11 columns |
 | Gmail alert | ⛔ blocked | awaiting Google consent on connection 7036869 |
 | WhatsApp alert | ⛔ blocked | no Meta WhatsApp Business account exists yet |
-| Retry / recovery flow | ⬜ not built | cannot be built until there is something to retry |
+| Failure containment | ✅ built & drilled | forced a Google 404: run finished **success**, failure recorded |
+| Retry / recovery flow | ⬜ not built | the sweep that re-sends `failed` records is still to come |
 | Daily summary, follow-ups, routing | ⬜ not built | §9 of the brief; deliberately after the core |
 
 **Nobody is notified of a new enquiry yet.** Enquiries are safe, not seen. Until Gmail or WhatsApp
@@ -134,9 +135,15 @@ store, 1 MB of storage. Verified against the live account, not assumed.
 
 | Path | Ops | Enquiries/month within budget |
 |---|---|---|
-| Today — webhook + exists + store | 3 | ~330 |
-| Duplicate (store skipped) | 2 | — |
-| Planned — plus Sheets, Gmail, WhatsApp | 6 | ~165 |
+| Today — webhook + exists + store + sheet | 4 | ~250 |
+| Duplicate (store and sheet both skipped) | 2 | — |
+| A sheet write that fails | 5 | — |
+| Planned — plus Gmail and WhatsApp | 6 | ~165 |
+
+Status is deliberately written **only on failure**, never on success. Stamping `sheetsStatus: ok`
+on every good run would cost a fifth of the budget to record something the sheet row already
+proves. A row that is missing and a record that says `failed` carry the same information; one of
+them is free.
 
 165 enquiries a month is roughly five a day, every day. If the academy ever gets near that, the
 ₹800-ish paid tier is the least of the good problems they are having. Watch the counter monthly
@@ -150,7 +157,7 @@ write happens before any third party is contacted, so a Sheets, Gmail or WhatsAp
 
 | What failed | What happens now | What to do |
 |---|---|---|
-| Google Sheets | Not built yet | — |
+| Google Sheets | Lead is already stored. The record gets `sheetsStatus: failed` and the real error in `lastError`. **The run still finishes green** | Fix the cause, then copy the row across by hand — the record has every field |
 | Gmail | Not built yet | — |
 | WhatsApp | Not built yet | — |
 | Data store write | Run shows red in Make; lead is in the webhook queue | Re-run from Make's history |
@@ -161,9 +168,27 @@ write happens before any third party is contacted, so a Sheets, Gmail or WhatsAp
 The queue is the safety net and it is shallow: **50 deliveries, then overflow.** A scenario left
 broken over a weekend is a scenario losing enquiries on Monday.
 
-**Still to build, once there is something to retry:** marking `sheetsStatus` / `gmailStatus` /
-`whatsappStatus` as each succeeds, a scheduled sweep for records still `pending` after an hour, a
-retry limit so nothing loops forever, and an alert to the administrator when a record exhausts it.
+### Why the sheet failure is made to look like a success
+
+This is the counter-intuitive part, and it is deliberate. Make switches a scenario **off** after
+repeated failures, and this project has already lost a scenario that way twice. A scenario that is
+off does not fail loudly — it stops accepting, the queue fills to 50, and then enquiries are gone
+for good. Google being briefly unreachable must not be allowed to take the whole front door down
+with it.
+
+So module 7 carries an error handler: write the failure onto the lead's own record, then `Ignore`,
+which lets the run end green. Make sees a healthy scenario, the webhook keeps accepting, and the
+evidence of what broke sits on the record where the sweep will find it.
+
+Drilled on 17 December by pointing module 7 at a spreadsheet id that does not exist. A real
+enquiry went through: the visitor got a normal confirmation, the lead was stored complete with the
+phone number, the record read `sheetsStatus: failed` / `lastError: "[404] Requested entity was not
+found."`, and the run was logged **success**. The real spreadsheet was restored and re-verified
+immediately afterwards.
+
+**Still to build:** a scheduled sweep that picks up records sitting at `failed` and re-sends them,
+a retry limit so nothing loops forever, and an alert when a record exhausts it. The hard part —
+knowing *which* records need attention — is now in place.
 
 ## 7. Known limits — read before relying on them
 
